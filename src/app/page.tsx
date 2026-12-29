@@ -269,29 +269,62 @@ export default function ReviewStudioPage() {
           </div>
 
           {result && (
-            <div className="space-y-2">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-medium text-[#D8DAE5]">
-                  Quoted source
-                </span>
-                <div className="flex items-center gap-3 text-[#9CA3B4]">
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full bg-emerald-400" />
-                    Confirmed
+            <>
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-medium text-[#D8DAE5]">
+                    Quoted source
                   </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full bg-amber-400" />
-                    Unclear
-                  </span>
+                  <div className="flex items-center gap-3 text-[#9CA3B4]">
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                      Confirmed
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="h-2 w-2 rounded-full bg-amber-400" />
+                      Unclear
+                    </span>
+                  </div>
                 </div>
+                <HighlightedSource
+                  originalText={result.originalRequest}
+                  confirmed={result.confirmed}
+                  unclear={result.unclear}
+                  activeQuote={activeQuote}
+                />
               </div>
-              <HighlightedSource
-                originalText={result.originalRequest}
-                confirmed={result.confirmed}
-                unclear={result.unclear}
-                activeQuote={activeQuote}
-              />
-            </div>
+
+              {/* Ready-to-Send Client Reply */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <span className="h-2 w-2 rounded-full bg-[#5B6BFF]" />
+                    <span className="text-xs font-medium text-[#D8DAE5]">
+                      Reply to send to client
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await navigator.clipboard.writeText(formatQuestionsMessage(result));
+                      setCopiedReply(true);
+                      setTimeout(() => setCopiedReply(false), 1800);
+                    }}
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#F4F4F5] px-2.5 py-1 text-xs font-medium text-[#111113] hover:bg-white"
+                  >
+                    {copiedReply ? (
+                      <Check aria-hidden="true" className="h-3.5 w-3.5 text-emerald-700" />
+                    ) : (
+                      <ClipboardCopy aria-hidden="true" className="h-3.5 w-3.5" />
+                    )}
+                    {copiedReply ? "Copied reply" : "Copy reply"}
+                  </button>
+                </div>
+                <pre className="whitespace-pre-wrap rounded-xl border border-white/[0.08] bg-[#17171A] p-4 font-sans text-xs leading-relaxed text-[#E2E4EE]">
+                  {formatQuestionsMessage(result)}
+                </pre>
+              </div>
+            </>
           )}
         </section>
 
@@ -347,37 +380,6 @@ export default function ReviewStudioPage() {
                 "bg-rose-400",
                 "border-rose-500/20 bg-rose-500/5 text-rose-200"
               )}
-
-              {/* Ready-to-Send Client Reply */}
-              <div className="space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className="h-2 w-2 rounded-full bg-[#5B6BFF]" />
-                    <h2 className="text-sm font-medium text-[#F4F4F5]">
-                      Reply to send to client
-                    </h2>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      await navigator.clipboard.writeText(formatQuestionsMessage(result));
-                      setCopiedReply(true);
-                      setTimeout(() => setCopiedReply(false), 1800);
-                    }}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#F4F4F5] px-3 py-1.5 text-xs font-medium text-[#111113] hover:bg-white"
-                  >
-                    {copiedReply ? (
-                      <Check aria-hidden="true" className="h-3.5 w-3.5 text-emerald-700" />
-                    ) : (
-                      <ClipboardCopy aria-hidden="true" className="h-3.5 w-3.5" />
-                    )}
-                    {copiedReply ? "Copied reply" : "Copy reply"}
-                  </button>
-                </div>
-                <pre className="whitespace-pre-wrap rounded-xl border border-white/[0.08] bg-[#17171A] p-4 font-sans text-xs leading-relaxed text-[#E2E4EE]">
-                  {formatQuestionsMessage(result)}
-                </pre>
-              </div>
             </div>
           )}
         </section>
