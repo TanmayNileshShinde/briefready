@@ -2,12 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import {
-  ArrowRight,
-  ArrowUp,
-  FileText,
-  Loader2,
-} from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
 import type { BriefAnalysisResult, BriefItem } from "@/types/brief";
 import { SAMPLE_REQUESTS } from "@/lib/sampleRequests";
 import { HighlightedSource } from "@/components/HighlightedSource";
@@ -33,8 +28,8 @@ export default function ReviewStudioPage() {
     }
   }, []);
 
-  const handleAnalyze = async (overrideText?: string) => {
-    const textToAnalyze = (overrideText ?? requestText).trim();
+  const handleAnalyze = async () => {
+    const textToAnalyze = requestText.trim();
     if (textToAnalyze.length < 10) {
       setError("Please paste at least 10 characters of a client request.");
       return;
@@ -65,132 +60,139 @@ export default function ReviewStudioPage() {
     }
   };
 
-  const renderClassificationGroup = (
+  const renderGroup = (
     title: string,
     items: BriefItem[],
-    tone: "mint" | "amber" | "coral",
-    emptyLabel: string
-  ) => {
-    const toneStyles = {
-      mint: {
-        dot: "bg-emerald-400",
-        pill: "text-emerald-300",
-        quote: "border-emerald-500/20 bg-emerald-500/5 text-emerald-200",
-      },
-      amber: {
-        dot: "bg-amber-400",
-        pill: "text-amber-300",
-        quote: "border-amber-500/20 bg-amber-500/5 text-amber-200",
-      },
-      coral: {
-        dot: "bg-rose-400",
-        pill: "text-rose-300",
-        quote: "border-rose-500/20 bg-rose-500/5 text-rose-200",
-      },
-    }[tone];
-
-    return (
-      <div className="space-y-2.5">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className={`h-2 w-2 rounded-full ${toneStyles.dot}`} />
-            <h3 className="text-xs font-medium text-[#F4F4F5]">
-              {title}
-            </h3>
-          </div>
-          <span className={`font-mono text-xs tabular-nums ${toneStyles.pill}`}>
-            {items.length}
-          </span>
+    dotColor: string,
+    quoteStyle: string
+  ) => (
+    <div className="space-y-2.5">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <span className={`h-2 w-2 rounded-full ${dotColor}`} />
+          <h2 className="text-sm font-medium text-[#F4F4F5]">{title}</h2>
         </div>
-
-        {items.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-white/[0.08] bg-white/[0.02] px-3.5 py-2.5 text-xs text-[#8E92A0]">
-            {emptyLabel}
-          </p>
-        ) : (
-          <div className="space-y-2">
-            {items.map((item) => (
-              <div
-                key={item.id}
-                onMouseEnter={() =>
-                  item.sourceQuote && setActiveQuote(item.sourceQuote)
-                }
-                onMouseLeave={() => setActiveQuote(null)}
-                className="rounded-xl border border-white/[0.08] bg-[#1C1C21] p-3.5 transition-colors duration-150 hover:border-white/20"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <p className="text-sm font-medium text-[#F4F4F5]">{item.title}</p>
-                  <span className="shrink-0 font-mono text-[11px] capitalize text-[#8E92A0]">
-                    {item.category}
-                  </span>
-                </div>
-                <p className="mt-1 text-xs leading-relaxed text-[#B8BED0]">
-                  {item.detail}
-                </p>
-                {item.clarificationReason && (
-                  <p className="mt-1.5 text-xs text-amber-300/90">
-                    Why clarify: {item.clarificationReason}
-                  </p>
-                )}
-                {item.sourceQuote && (
-                  <div
-                    className={`mt-2 rounded-lg border px-2.5 py-1.5 font-mono text-xs ${toneStyles.quote}`}
-                  >
-                    &ldquo;{item.sourceQuote}&rdquo;
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
+        <span className="font-mono text-xs tabular-nums text-[#9CA3B4]">
+          {items.length}
+        </span>
       </div>
-    );
-  };
+
+      {items.length === 0 ? (
+        <p className="rounded-xl border border-dashed border-white/[0.08] px-3.5 py-2.5 text-xs text-[#9CA3B4]">
+          None found
+        </p>
+      ) : (
+        <div className="space-y-2">
+          {items.map((item) => (
+            <div
+              key={item.id}
+              onMouseEnter={() =>
+                item.sourceQuote && setActiveQuote(item.sourceQuote)
+              }
+              onMouseLeave={() => setActiveQuote(null)}
+              className="rounded-xl border border-white/[0.08] bg-[#17171A] p-3.5"
+            >
+              <p className="text-sm font-medium text-[#F4F4F5]">{item.title}</p>
+              <p className="mt-1 text-xs leading-relaxed text-[#A1A5B5]">
+                {item.detail}
+              </p>
+              {item.clarificationReason && (
+                <p className="mt-1.5 text-xs text-amber-300/90">
+                  Clarify: {item.clarificationReason}
+                </p>
+              )}
+              {item.sourceQuote && (
+                <p
+                  className={`mt-2 rounded-lg border px-2.5 py-1.5 font-mono text-xs ${quoteStyle}`}
+                >
+                  &ldquo;{item.sourceQuote}&rdquo;
+                </p>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
 
   return (
     <AppShell
-      title="Review with BriefReady"
-      subtitle="An evidence-grounded AI workspace that turns vague client requests into editable briefs and client questions."
+      title="Project Brief Review"
+      subtitle="Paste a vague client request to separate confirmed requirements from unclear wording and missing decisions."
       activeResult={result}
-      onSelectSample={(text) => {
-        setRequestText(text);
-        setError(null);
-      }}
-      onResetBlank={() => {
-        setRequestText("");
-        setResult(null);
-        saveActiveBrief(null);
-        setError(null);
-      }}
     >
-      {/* Scrollable Output Body */}
-      <div className="flex-1 space-y-4 overflow-y-auto pr-1 max-h-[520px]">
-        {!result ? (
-          <div className="flex h-full min-h-[300px] flex-col items-center justify-center px-4 text-center">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#1C1C21] text-[#A1A5B5]">
-              <FileText aria-hidden="true" className="h-5 w-5" strokeWidth={1.5} />
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        {/* Left: Input & Quoted Source */}
+        <section className="space-y-5 lg:col-span-5">
+          <div className="rounded-2xl border border-white/[0.08] bg-[#17171A] p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label
+                htmlFor="client-request-input"
+                className="text-xs font-medium text-[#D8DAE5]"
+              >
+                Client request
+              </label>
+              <div className="flex gap-2">
+                {SAMPLE_REQUESTS.map((sample) => (
+                  <button
+                    key={sample.id}
+                    type="button"
+                    onClick={() => {
+                      setRequestText(sample.text);
+                      setError(null);
+                    }}
+                    className="cursor-pointer text-xs text-[#9CA3B4] hover:text-[#F4F4F5]"
+                  >
+                    {sample.channel}
+                  </button>
+                ))}
+              </div>
             </div>
-            <h2 className="mt-4 text-sm font-medium text-[#F4F4F5]">
-              Paste a client request below
-            </h2>
-            <p className="mt-1.5 max-w-md text-xs leading-relaxed text-[#A1A5B5]">
-              Use the pre-loaded WhatsApp bakery request or pick a sample from the sidebar, then submit to generate a quote-grounded brief review.
-            </p>
+
+            <textarea
+              id="client-request-input"
+              value={requestText}
+              onChange={(e) => setRequestText(e.target.value)}
+              rows={6}
+              placeholder="Paste a WhatsApp, Slack, or email request..."
+              className="w-full rounded-xl border border-white/[0.08] bg-[#111113] p-3 text-sm leading-relaxed text-[#F4F4F5] placeholder:text-[#8E92A0] focus:border-[#5B6BFF]"
+            />
+
+            {error && (
+              <p className="text-xs text-rose-400">{error}</p>
+            )}
+
+            <div className="flex items-center justify-between">
+              <span className="text-xs text-[#8E92A0]">
+                {requestText.trim().length} chars
+              </span>
+              <button
+                type="button"
+                onClick={handleAnalyze}
+                disabled={isAnalyzing}
+                className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-xl bg-[#F4F4F5] px-4 py-2 text-xs font-medium text-[#111113] hover:bg-white disabled:opacity-60"
+              >
+                {isAnalyzing && (
+                  <Loader2 aria-hidden="true" className="h-3.5 w-3.5 animate-spin" />
+                )}
+                {isAnalyzing ? "Reviewing..." : "Generate brief review"}
+              </button>
+            </div>
           </div>
-        ) : (
-          <>
+
+          {result && (
             <div className="space-y-2">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-white">
-                  Quoted Source Evidence
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-medium text-[#D8DAE5]">
+                  Quoted source
                 </span>
-                <div className="flex items-center gap-3 text-[11px] text-[#9CA3B4]">
+                <div className="flex items-center gap-3 text-[#9CA3B4]">
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full bg-[#48FFA4]" />
+                    <span className="h-2 w-2 rounded-full bg-emerald-400" />
                     Confirmed
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full bg-[#FF6E5B]" />
+                    <span className="h-2 w-2 rounded-full bg-amber-400" />
                     Unclear
                   </span>
                 </div>
@@ -202,108 +204,64 @@ export default function ReviewStudioPage() {
                 activeQuote={activeQuote}
               />
             </div>
+          )}
+        </section>
 
-            {/* Quick Page Jump Pills */}
-            <div className="flex flex-wrap gap-2">
-              <Link
-                href="/brief"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/10"
-              >
-                Open Editable Brief
-                <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
-              </Link>
-              <Link
-                href="/deliverables"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/10"
-              >
-                Deliverables ({result.deliverables.length})
-                <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
-              </Link>
-              <Link
-                href="/questions"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/10"
-              >
-                Client Questions ({result.clientQuestions.length})
-                <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
-              </Link>
+        {/* Right: Clean 3-Way Output */}
+        <section className="lg:col-span-7">
+          {!result ? (
+            <div className="flex min-h-[260px] items-center justify-center rounded-2xl border border-dashed border-white/[0.08] p-8 text-center">
+              <p className="max-w-sm text-sm text-[#9CA3B4]">
+                Click <span className="text-[#F4F4F5]">Generate brief review</span> to extract confirmed facts, unclear wording, missing decisions, and client questions.
+              </p>
             </div>
+          ) : (
+            <div className="space-y-6">
+              <div className="flex flex-wrap gap-2">
+                <Link
+                  href="/brief"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#17171A] px-3 py-1.5 text-xs font-medium text-[#F4F4F5] hover:bg-white/[0.06]"
+                >
+                  Edit draft brief
+                  <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+                </Link>
+                <Link
+                  href="/deliverables"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#17171A] px-3 py-1.5 text-xs font-medium text-[#F4F4F5] hover:bg-white/[0.06]"
+                >
+                  Deliverables ({result.deliverables.length})
+                  <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+                </Link>
+                <Link
+                  href="/questions"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#17171A] px-3 py-1.5 text-xs font-medium text-[#F4F4F5] hover:bg-white/[0.06]"
+                >
+                  Client questions ({result.clientQuestions.length})
+                  <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+                </Link>
+              </div>
 
-            <div className="space-y-4 pt-1">
-              {renderClassificationGroup(
-                "Confirmed Requirements",
+              {renderGroup(
+                "Confirmed requirements",
                 result.confirmed,
-                "mint",
-                "No explicit concrete requirements detected."
+                "bg-emerald-400",
+                "border-emerald-500/20 bg-emerald-500/5 text-emerald-200"
               )}
-              {renderClassificationGroup(
-                "Unclear Wording",
+              {renderGroup(
+                "Unclear wording",
                 result.unclear,
-                "amber",
-                "No subjective or ambiguous phrases flagged."
+                "bg-amber-400",
+                "border-amber-500/20 bg-amber-500/5 text-amber-200"
               )}
-              {renderClassificationGroup(
-                "Missing Decisions",
+              {renderGroup(
+                "Missing decisions",
                 result.missing,
-                "coral",
-                "No missing project decisions detected."
+                "bg-rose-400",
+                "border-rose-500/20 bg-rose-500/5 text-rose-200"
               )}
             </div>
-          </>
-        )}
-      </div>
-
-      {/* Bottom Composer */}
-      <div className="mt-4 space-y-2.5 border-t border-white/[0.08] pt-3">
-        <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#8E92A0]">
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#5B6BFF]" />
-            Zero-assumption policy
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-            Substring quote check
-          </span>
-        </div>
-
-        {error && (
-          <p className="rounded-xl border border-[#FF6E5B]/40 bg-[#FF6E5B]/10 px-3 py-2 text-xs text-[#FFA094]">
-            {error}
-          </p>
-        )}
-
-        <div className="flex items-end gap-2.5">
-          <div className="flex-1 rounded-2xl border border-white/15 bg-[#171622]/90 p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] focus-within:border-[#4C4CC4]">
-            <label htmlFor="client-request-input" className="sr-only">
-              Client project request
-            </label>
-            <textarea
-              id="client-request-input"
-              value={requestText}
-              onChange={(e) => setRequestText(e.target.value)}
-              rows={3}
-              placeholder="Paste a vague WhatsApp, Slack, or email project request..."
-              className="w-full resize-none bg-transparent text-sm leading-relaxed text-white placeholder:text-[#9CA3B4] focus:outline-none"
-            />
-            <div className="mt-1.5 flex items-center justify-between border-t border-white/5 pt-1.5 text-[11px] text-[#9CA3B4]">
-              <span>{requestText.trim().length} chars</span>
-              <span>Quotes verified against pasted text</span>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => handleAnalyze()}
-            disabled={isAnalyzing}
-            aria-label="Generate Brief Review"
-            title="Generate Brief Review"
-            className="flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-white text-[#161316] shadow-md transition-colors duration-150 hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {isAnalyzing ? (
-              <Loader2 aria-hidden="true" className="h-5 w-5 animate-spin" />
-            ) : (
-              <ArrowUp aria-hidden="true" className="h-5 w-5" />
-            )}
-          </button>
-        </div>
+          )}
+        </section>
       </div>
     </AppShell>
   );
