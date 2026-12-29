@@ -29,8 +29,10 @@ Return ONLY valid JSON matching this exact shape:
     "acceptanceCriteria": string
   },
   "deliverables": [{ "title": string, "status": "confirmed"|"to_be_confirmed", "sourceQuote": string | null }],
-  "clientQuestions": [{ "priority": "high"|"medium"|"low", "question": string, "context": string }]
-}`;
+  "clientQuestions": [{ "priority": "high"|"medium"|"low", "question": string, "context": string }],
+  "clientReply": string
+}
+Note: "clientReply" must be a warm, concise, ready-to-send WhatsApp/email reply addressed to the client acknowledging ONLY confirmed points and asking the prioritized questions naturally.`;
 
 function extractJsonObject(text: string): RawAnalysisShape | null {
   try {
@@ -192,6 +194,7 @@ export async function POST(req: NextRequest) {
 
     let rawResult = await analyzeWithNvidia(requestText);
     let engine: "nvidia" | "gemini" | "groq" | "deterministic" = "nvidia";
+    let aiNotice: string | undefined;
 
     if (!rawResult) {
       rawResult = await analyzeWithGemini(requestText);
@@ -206,11 +209,20 @@ export async function POST(req: NextRequest) {
     if (!rawResult) {
       rawResult = buildDeterministicAnalysis(requestText);
       engine = "deterministic";
+      aiNotice =
+        !process.env.NVIDIA_API_KEY?.trim() &&
+        !process.env.GEMINI_API_KEY?.trim() &&
+        !process.env.GROQ_API_KEY?.trim()
+          ? "No AI API key configured; using deterministic fallback."
+          : "AI providers timed out or rate-limited; using deterministic fallback.";
     }
 
     const verified = verifyAndNormalizeAnalysis(requestText, rawResult, engine);
     if (clientName) {
       verified.clientName = clientName;
+    }
+    if (aiNotice) {
+      verified.aiNotice = aiNotice;
     }
     return NextResponse.json(verified, {
       headers: {

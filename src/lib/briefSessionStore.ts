@@ -182,6 +182,9 @@ export function formatCleanBriefMarkdown(data: BriefAnalysisResult): string {
 }
 
 export function formatQuestionsMessage(data: BriefAnalysisResult): string {
+  if (data.clientReply && data.clientReply.trim().length > 0) {
+    return data.clientReply.trim();
+  }
   const lines = data.clientQuestions.map(
     (q, idx) => `${idx + 1}. ${q.question}`
   );

@@ -69,6 +69,7 @@ export interface RawAnalysisShape {
   draftBrief?: Partial<DraftBrief>;
   deliverables?: Array<Partial<DeliverableItem>>;
   clientQuestions?: Array<Partial<ClientQuestion>>;
+  clientReply?: string;
 }
 
 /**
@@ -217,6 +218,11 @@ export function verifyAndNormalizeAnalysis(
       ? 0
       : Math.round((confirmed.length / (confirmed.length + unclear.length * 0.7 + missing.length)) * 100);
 
+  const clientReply =
+    typeof raw.clientReply === "string" && raw.clientReply.trim().length > 0
+      ? raw.clientReply.trim()
+      : undefined;
+
   return {
     engine,
     originalRequest,
@@ -226,6 +232,7 @@ export function verifyAndNormalizeAnalysis(
     draftBrief,
     deliverables,
     clientQuestions,
+    clientReply,
     verificationStats: {
       verifiedQuotes,
       downgradedItems,

@@ -52,6 +52,7 @@ export interface VerificationStats {
 export interface BriefAnalysisResult {
   clientName?: string;
   engine: "nvidia" | "gemini" | "groq" | "deterministic";
+  aiNotice?: string;
   originalRequest: string;
   confirmed: BriefItem[];
   unclear: BriefItem[];
@@ -59,5 +60,6 @@ export interface BriefAnalysisResult {
   draftBrief: DraftBrief;
   deliverables: DeliverableItem[];
   clientQuestions: ClientQuestion[];
+  clientReply?: string;
   verificationStats: VerificationStats;
 }

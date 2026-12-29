@@ -73,7 +73,10 @@ export default function ReviewStudioPage() {
       const res = await fetch("/api/analyze", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ requestText: textToAnalyze }),
+        body: JSON.stringify({
+          requestText: textToAnalyze,
+          clientName: selectedClient,
+        }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -302,6 +305,9 @@ export default function ReviewStudioPage() {
                     <span className="text-xs font-medium text-[#D8DAE5]">
                       Reply to send to client
                     </span>
+                    <span className="font-mono text-[11px] text-[#8E92A0]">
+                      • {result.engine === "nvidia" ? "NVIDIA Nemotron 3.5" : result.engine === "gemini" ? "Gemini 2.5" : result.engine === "groq" ? "Groq Llama 3.3" : "Deterministic"}
+                    </span>
                   </div>
                   <button
                     type="button"
@@ -320,6 +326,9 @@ export default function ReviewStudioPage() {
                     {copiedReply ? "Copied reply" : "Copy reply"}
                   </button>
                 </div>
+                {result.aiNotice && (
+                  <p className="text-[11px] text-amber-300/90">{result.aiNotice}</p>
+                )}
                 <pre className="whitespace-pre-wrap rounded-xl border border-white/[0.08] bg-[#17171A] p-4 font-sans text-xs leading-relaxed text-[#E2E4EE]">
                   {formatQuestionsMessage(result)}
                 </pre>
