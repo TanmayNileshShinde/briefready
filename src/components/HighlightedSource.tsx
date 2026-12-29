@@ -44,13 +44,11 @@ export function HighlightedSource({
     }
   };
 
-  // Add unclear first or confirmed first; prefer shorter/specific unclear highlights on overlap
   addRanges(confirmed, "confirmed");
   addRanges(unclear, "unclear");
 
   ranges.sort((a, b) => a.start - b.start || (a.kind === "unclear" ? -1 : 1));
 
-  // Merge non-overlapping segments
   const segments: TextSegment[] = [];
   let cursor = 0;
 
@@ -76,7 +74,7 @@ export function HighlightedSource({
   }
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 text-sm leading-7 text-slate-800 whitespace-pre-wrap shadow-sm">
+    <div className="rounded-2xl border border-white/10 bg-[#12111A]/90 p-4 text-sm leading-7 text-[#D8DAE5] whitespace-pre-wrap shadow-inner">
       {segments.map((seg, i) => {
         if (seg.kind === "plain") {
           return <span key={i}>{seg.text}</span>;
@@ -85,14 +83,14 @@ export function HighlightedSource({
           activeQuote && seg.text.toLowerCase() === activeQuote.toLowerCase();
         const baseClasses =
           seg.kind === "confirmed"
-            ? "bg-emerald-100/90 text-emerald-950 border-b-2 border-emerald-500"
-            : "bg-amber-100/90 text-amber-950 border-b-2 border-amber-500";
+            ? "bg-[#48FFA4]/15 text-[#48FFA4] border-b border-[#48FFA4]/70"
+            : "bg-[#FF6E5B]/20 text-[#FFA094] border-b border-[#FF6E5B]/80";
         return (
           <mark
             key={i}
             title={`${seg.kind === "confirmed" ? "Confirmed" : "Unclear"}: ${seg.label || ""}`}
             className={`rounded px-1 py-0.5 transition-all ${baseClasses} ${
-              isActive ? "ring-2 ring-slate-900 font-medium" : ""
+              isActive ? "ring-1 ring-white font-medium" : ""
             }`}
           >
             {seg.text}

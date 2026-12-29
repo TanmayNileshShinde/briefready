@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({
+const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  variable: "--font-inter",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-sans",
 });
 
 const jetbrainsMono = JetBrains_Mono({
@@ -13,9 +14,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "BriefReady — Evidence-Grounded Project Brief Review",
+  title: "BriefReady — AI Project Brief Review",
   description:
-    "Turn vague client project requests into quote-grounded, editable briefs with Confirmed, Unclear, and Missing classification.",
+    "Evidence-grounded project brief review powered by a Zero-Assumption AI pipeline.",
 };
 
 export default function RootLayout({
@@ -24,8 +25,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
-      <body className="min-h-screen bg-slate-50 text-slate-900 antialiased font-sans">
+    <html lang="en" className={`${jakarta.variable} ${jetbrainsMono.variable} dark`}>
+      <body className="min-h-screen bg-[#0D0C12] text-white antialiased font-sans selection:bg-[#4C4CC4]/40 selection:text-white">
         {children}
       </body>
     </html>
