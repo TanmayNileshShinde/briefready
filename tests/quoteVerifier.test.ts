@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { findExactQuoteInSource, verifyAndNormalizeAnalysis } from "../src/lib/quoteVerifier";
 import { buildDeterministicAnalysis } from "../src/lib/fallbackAnalyzer";
+import { formatCleanBriefMarkdown, formatQuestionsMessage } from "../src/lib/briefSessionStore";
 
 describe("BriefReady Quote Verification & Zero-Assumption Pipeline", () => {
   it("matches exact substrings and preserves original casing", () => {
@@ -42,5 +43,24 @@ describe("BriefReady Quote Verification & Zero-Assumption Pipeline", () => {
     expect(verified.missing.length).toBeGreaterThanOrEqual(3);
     expect(verified.draftBrief.budgetAndHosting).toMatch(/To be confirmed|Partially/i);
     expect(verified.clientQuestions.length).toBeGreaterThanOrEqual(4);
+  });
+
+  it("formats Markdown brief and WhatsApp/email client questions with client context", () => {
+    const raw = buildDeterministicAnalysis("Build a bakery website with menu page.");
+    const verified = verifyAndNormalizeAnalysis(
+      "Build a bakery website with menu page.",
+      raw,
+      "deterministic"
+    );
+    verified.clientName = "Sweet Crust Bakery";
+
+    const md = formatCleanBriefMarkdown(verified);
+    expect(md).toContain("**Client:** Sweet Crust Bakery");
+    expect(md).toContain("## Deliverables Checklist");
+    expect(md).toContain("To be confirmed");
+
+    const msg = formatQuestionsMessage(verified);
+    expect(msg).toContain("1. ");
+    expect(msg).toContain("confirm a few quick points");
   });
 });

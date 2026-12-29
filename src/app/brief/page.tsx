@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Check, ClipboardCopy, FileText } from "lucide-react";
+import { ArrowLeft, Check, ClipboardCopy, Download, FileText } from "lucide-react";
 import type { BriefAnalysisResult } from "@/types/brief";
 import { AppShell } from "@/components/AppShell";
 import {
@@ -44,6 +44,24 @@ export default function EditableBriefPage() {
     setTimeout(() => setCopied(false), 1800);
   };
 
+  const handleDownloadMarkdown = () => {
+    if (!result) return;
+    const md = formatCleanBriefMarkdown(result);
+    const slug = (result.clientName || result.draftBrief.projectTitle || "project")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
+    const blob = new Blob([md], { type: "text/markdown;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${slug || "project"}-brief.md`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <AppShell
       title="Editable Draft Brief"
@@ -73,18 +91,28 @@ export default function EditableBriefPage() {
             <span className="text-xs font-medium text-[#9CA3B4]">
               Changes auto-save in your browser
             </span>
-            <button
-              type="button"
-              onClick={handleCopy}
-              className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-xl bg-white px-3.5 py-2 text-xs font-semibold text-[#161316] hover:bg-white/90"
-            >
-              {copied ? (
-                <Check aria-hidden="true" className="h-3.5 w-3.5 text-emerald-700" />
-              ) : (
-                <ClipboardCopy aria-hidden="true" className="h-3.5 w-3.5" />
-              )}
-              {copied ? "Copied Markdown" : "Copy clean brief"}
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={handleDownloadMarkdown}
+                className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-xl border border-white/10 bg-[#17171A] px-3.5 py-2 text-xs font-medium text-[#F4F4F5] hover:bg-white/[0.06]"
+              >
+                <Download aria-hidden="true" className="h-3.5 w-3.5" />
+                Download .md
+              </button>
+              <button
+                type="button"
+                onClick={handleCopy}
+                className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-xl bg-white px-3.5 py-2 text-xs font-semibold text-[#161316] hover:bg-white/90"
+              >
+                {copied ? (
+                  <Check aria-hidden="true" className="h-3.5 w-3.5 text-emerald-700" />
+                ) : (
+                  <ClipboardCopy aria-hidden="true" className="h-3.5 w-3.5" />
+                )}
+                {copied ? "Copied Markdown" : "Copy clean brief"}
+              </button>
+            </div>
           </div>
 
           <div className="space-y-3 rounded-2xl border border-white/10 bg-[#181622]/90 p-4">
