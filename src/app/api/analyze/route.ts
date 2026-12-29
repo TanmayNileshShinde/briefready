@@ -1,0 +1,213 @@
+import { NextRequest, NextResponse } from "next/server";
+import { verifyAndNormalizeAnalysis, type RawAnalysisShape } from "@/lib/quoteVerifier";
+import { buildDeterministicAnalysis } from "@/lib/fallbackAnalyzer";
+
+const SYSTEM_PROMPT = `You are BriefReady, a strict Zero-Assumption Project Brief Reviewer.
+Your job is to convert a vague client project request into an evidence-grounded structured JSON review.
+
+CRITICAL ZERO-ASSUMPTION RULES:
+1. NEVER invent, guess, or assume requirements that are not explicitly written in the user's request (e.g., never assume page count, tech stack, deadline, or budget).
+2. Classify every requirement into:
+   - "confirmed": explicitly stated facts. MUST include "sourceQuote" copied VERBATIM (exact substring) from the client request.
+   - "unclear": vague, subjective, or ambiguous words/phrases (e.g., "modern", "simple", "ASAP", "nice", "fast", "clean"). MUST include "sourceQuote" copied VERBATIM from the client request and "clarificationReason".
+   - "missing": critical unsettled decisions NOT present in the text (e.g., target launch date, hosting/domain ownership, content/assets provider, budget/revision limits, acceptance criteria, user roles). "sourceQuote" MUST be null.
+3. In "draftBrief", use ONLY confirmed facts and explicitly write "To be confirmed" for any unresolved field.
+4. In "deliverables", mark items backed by an exact quote as "confirmed" (with "sourceQuote") and unresolved deliverables as "to_be_confirmed" (with "sourceQuote": null).
+5. Generate 4 to 6 polite, high-impact "clientQuestions" ranked by priority ("high" | "medium" | "low").
+
+Return ONLY valid JSON matching this exact shape:
+{
+  "confirmed": [{ "title": string, "detail": string, "category": "deliverable"|"feature"|"timeline"|"constraint"|"responsibility"|"tech", "sourceQuote": string }],
+  "unclear": [{ "title": string, "detail": string, "category": "deliverable"|"feature"|"timeline"|"constraint"|"responsibility"|"tech", "sourceQuote": string, "clarificationReason": string }],
+  "missing": [{ "title": string, "detail": string, "category": "deliverable"|"feature"|"timeline"|"constraint"|"responsibility"|"tech" }],
+  "draftBrief": {
+    "projectTitle": string,
+    "summary": string,
+    "targetUsers": string,
+    "timeline": string,
+    "budgetAndHosting": string,
+    "acceptanceCriteria": string
+  },
+  "deliverables": [{ "title": string, "status": "confirmed"|"to_be_confirmed", "sourceQuote": string | null }],
+  "clientQuestions": [{ "priority": "high"|"medium"|"low", "question": string, "context": string }]
+}`;
+
+function extractJsonObject(text: string): RawAnalysisShape | null {
+  try {
+    return JSON.parse(text) as RawAnalysisShape;
+  } catch {
+    const start = text.indexOf("{");
+    const end = text.lastIndexOf("}");
+    if (start !== -1 && end > start) {
+      try {
+        return JSON.parse(text.slice(start, end + 1)) as RawAnalysisShape;
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  }
+}
+
+async function analyzeWithNvidia(requestText: string): Promise<RawAnalysisShape | null> {
+  const apiKey = process.env.NVIDIA_API_KEY?.trim();
+  if (!apiKey) return null;
+
+  const model = process.env.NVIDIA_MODEL?.trim() || "meta/llama-3.3-70b-instruct";
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 25000);
+  try {
+    const res = await fetch("https://integrate.api.nvidia.com/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      signal: controller.signal,
+      body: JSON.stringify({
+        model,
+        temperature: 0.15,
+        max_tokens: 2048,
+        messages: [
+          { role: "system", content: SYSTEM_PROMPT },
+          { role: "user", content: `Client request:\n"""\n${requestText}\n"""` },
+        ],
+      }),
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as {
+      choices?: Array<{ message?: { content?: string } }>;
+    };
+    const rawText = data.choices?.[0]?.message?.content;
+    if (!rawText) return null;
+    return extractJsonObject(rawText);
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function analyzeWithGemini(requestText: string): Promise<RawAnalysisShape | null> {
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey) return null;
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 20000);
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+          contents: [{ role: "user", parts: [{ text: `Client request:\n"""\n${requestText}\n"""` }] }],
+          generationConfig: {
+            temperature: 0.15,
+            responseMimeType: "application/json",
+          },
+        }),
+      }
+    );
+    if (!res.ok) return null;
+    const data = (await res.json()) as {
+      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+    };
+    const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!rawText) return null;
+    return extractJsonObject(rawText);
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function analyzeWithGroq(requestText: string): Promise<RawAnalysisShape | null> {
+  const apiKey = process.env.GROQ_API_KEY?.trim();
+  if (!apiKey) return null;
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 20000);
+  try {
+    const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      signal: controller.signal,
+      body: JSON.stringify({
+        model: "llama-3.3-70b-versatile",
+        temperature: 0.15,
+        response_format: { type: "json_object" },
+        messages: [
+          { role: "system", content: SYSTEM_PROMPT },
+          { role: "user", content: `Client request:\n"""\n${requestText}\n"""` },
+        ],
+      }),
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as {
+      choices?: Array<{ message?: { content?: string } }>;
+    };
+    const rawText = data.choices?.[0]?.message?.content;
+    if (!rawText) return null;
+    return extractJsonObject(rawText);
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = (await req.json().catch(() => null)) as { requestText?: unknown } | null;
+    const requestText = typeof body?.requestText === "string" ? body.requestText.trim() : "";
+
+    if (requestText.length < 10) {
+      return NextResponse.json(
+        { error: "Please paste at least 10 characters of a client project request." },
+        { status: 400 }
+      );
+    }
+
+    if (requestText.length > 12000) {
+      return NextResponse.json(
+        { error: "Request text is limited to 12,000 characters." },
+        { status: 400 }
+      );
+    }
+
+    let rawResult = await analyzeWithNvidia(requestText);
+    let engine: "nvidia" | "gemini" | "groq" | "deterministic" = "nvidia";
+
+    if (!rawResult) {
+      rawResult = await analyzeWithGemini(requestText);
+      engine = "gemini";
+    }
+
+    if (!rawResult) {
+      rawResult = await analyzeWithGroq(requestText);
+      engine = "groq";
+    }
+
+    if (!rawResult) {
+      rawResult = buildDeterministicAnalysis(requestText);
+      engine = "deterministic";
+    }
+
+    const verified = verifyAndNormalizeAnalysis(requestText, rawResult, engine);
+    return NextResponse.json(verified, {
+      headers: { "Cache-Control": "no-store" },
+    });
+  } catch {
+    return NextResponse.json(
+      { error: "Failed to analyze project request. Please try again." },
+      { status: 500 }
+    );
+  }
+}
