@@ -7,8 +7,6 @@ import {
   ArrowUp,
   FileText,
   Loader2,
-  Sparkles,
-  Zap,
 } from "lucide-react";
 import type { BriefAnalysisResult, BriefItem } from "@/types/brief";
 import { SAMPLE_REQUESTS } from "@/lib/sampleRequests";
@@ -75,19 +73,19 @@ export default function ReviewStudioPage() {
   ) => {
     const toneStyles = {
       mint: {
-        dot: "bg-[#48FFA4]",
-        pill: "border-[#48FFA4]/30 bg-[#48FFA4]/10 text-[#48FFA4]",
-        quote: "border-[#48FFA4]/25 bg-[#48FFA4]/5 text-[#A7F3D0]",
+        dot: "bg-emerald-400",
+        pill: "text-emerald-300",
+        quote: "border-emerald-500/20 bg-emerald-500/5 text-emerald-200",
       },
       amber: {
         dot: "bg-amber-400",
-        pill: "border-amber-400/30 bg-amber-400/10 text-amber-300",
-        quote: "border-amber-400/25 bg-amber-400/5 text-amber-200",
+        pill: "text-amber-300",
+        quote: "border-amber-500/20 bg-amber-500/5 text-amber-200",
       },
       coral: {
-        dot: "bg-[#FF6E5B]",
-        pill: "border-[#FF6E5B]/30 bg-[#FF6E5B]/10 text-[#FF8F80]",
-        quote: "border-[#FF6E5B]/25 bg-[#FF6E5B]/5 text-[#FFB4AA]",
+        dot: "bg-rose-400",
+        pill: "text-rose-300",
+        quote: "border-rose-500/20 bg-rose-500/5 text-rose-200",
       },
     }[tone];
 
@@ -96,19 +94,17 @@ export default function ReviewStudioPage() {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className={`h-2 w-2 rounded-full ${toneStyles.dot}`} />
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#D8DAE5]">
+            <h3 className="text-xs font-medium text-[#F4F4F5]">
               {title}
             </h3>
           </div>
-          <span
-            className={`rounded-full border px-2 py-0.5 text-[11px] font-medium ${toneStyles.pill}`}
-          >
+          <span className={`font-mono text-xs tabular-nums ${toneStyles.pill}`}>
             {items.length}
           </span>
         </div>
 
         {items.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-white/10 bg-white/[0.02] px-3.5 py-2.5 text-xs text-[#9CA3B4]">
+          <p className="rounded-xl border border-dashed border-white/[0.08] bg-white/[0.02] px-3.5 py-2.5 text-xs text-[#8E92A0]">
             {emptyLabel}
           </p>
         ) : (
@@ -120,11 +116,11 @@ export default function ReviewStudioPage() {
                   item.sourceQuote && setActiveQuote(item.sourceQuote)
                 }
                 onMouseLeave={() => setActiveQuote(null)}
-                className="rounded-xl border border-white/10 bg-[#181622]/90 p-3.5 transition-colors duration-150 hover:border-white/25"
+                className="rounded-xl border border-white/[0.08] bg-[#1C1C21] p-3.5 transition-colors duration-150 hover:border-white/20"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <p className="text-sm font-medium text-white">{item.title}</p>
-                  <span className="shrink-0 rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wider text-[#B8BED0]">
+                  <p className="text-sm font-medium text-[#F4F4F5]">{item.title}</p>
+                  <span className="shrink-0 font-mono text-[11px] capitalize text-[#8E92A0]">
                     {item.category}
                   </span>
                 </div>
@@ -171,14 +167,14 @@ export default function ReviewStudioPage() {
       <div className="flex-1 space-y-4 overflow-y-auto pr-1 max-h-[520px]">
         {!result ? (
           <div className="flex h-full min-h-[300px] flex-col items-center justify-center px-4 text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#4C4CC4]/40 bg-[#4C4CC4]/15 text-[#9B9BFF]">
-              <Sparkles aria-hidden="true" className="h-6 w-6" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#1C1C21] text-[#A1A5B5]">
+              <FileText aria-hidden="true" className="h-5 w-5" strokeWidth={1.5} />
             </div>
-            <h2 className="mt-4 text-base font-semibold text-white">
-              Paste a vague client request below
+            <h2 className="mt-4 text-sm font-medium text-[#F4F4F5]">
+              Paste a client request below
             </h2>
-            <p className="mt-1.5 max-w-md text-xs leading-relaxed text-[#9CA3B4]">
-              Try the pre-loaded WhatsApp bakery request or pick a sample from the left sidebar, then click the white send button below to generate your brief review.
+            <p className="mt-1.5 max-w-md text-xs leading-relaxed text-[#A1A5B5]">
+              Use the pre-loaded WhatsApp bakery request or pick a sample from the sidebar, then submit to generate a quote-grounded brief review.
             </p>
           </div>
         ) : (
@@ -257,15 +253,15 @@ export default function ReviewStudioPage() {
       </div>
 
       {/* Bottom Composer */}
-      <div className="mt-4 space-y-2.5 border-t border-white/10 pt-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-[#FF6E5B]/50 bg-[#FF6E5B]/10 px-2.5 py-1 text-[11px] font-medium text-[#FF9E91]">
-            <Zap aria-hidden="true" className="h-3 w-3 text-[#FF6E5B]" />
-            Zero-Assumption Policy
+      <div className="mt-4 space-y-2.5 border-t border-white/[0.08] pt-3">
+        <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#8E92A0]">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#5B6BFF]" />
+            Zero-assumption policy
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-[#4C4CC4]/60 bg-[#4C4CC4]/15 px-2.5 py-1 text-[11px] font-medium text-[#B8B8FF]">
-            <FileText aria-hidden="true" className="h-3 w-3" />
-            Quote Verifier Active
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+            Substring quote check
           </span>
         </div>
 

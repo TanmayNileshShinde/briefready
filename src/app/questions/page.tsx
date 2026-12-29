@@ -90,7 +90,7 @@ export default function ClientQuestionsPage() {
               ) : (
                 <CheckCircle2 aria-hidden="true" className="h-3.5 w-3.5" />
               )}
-              {copied ? "Copied Message!" : "Copy Ready-to-Send Message"}
+              {copied ? "Copied message" : "Copy ready-to-send message"}
             </button>
           </div>
 
@@ -98,22 +98,22 @@ export default function ClientQuestionsPage() {
             {result.clientQuestions.map((q, idx) => {
               const badgeStyle =
                 q.priority === "high"
-                  ? "border-[#FF6E5B]/35 bg-[#FF6E5B]/15 text-[#FF8F80]"
+                  ? "text-rose-300"
                   : q.priority === "medium"
-                    ? "border-amber-400/35 bg-amber-400/15 text-amber-300"
-                    : "border-white/15 bg-white/5 text-[#9CA3B4]";
+                    ? "text-amber-300"
+                    : "text-[#8E92A0]";
               return (
                 <div
                   key={q.id}
-                  className="rounded-xl border border-white/10 bg-[#100F17] p-3"
+                  className="rounded-xl border border-white/[0.08] bg-[#111113] p-3"
                 >
                   <div className="mb-1.5 flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-medium text-[#9CA3B4]">
+                    <span className="text-xs font-medium text-[#8E92A0]">
                       Question {idx + 1}
                     </span>
                     <div className="flex items-center gap-2">
                       <span
-                        className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase ${badgeStyle}`}
+                        className={`font-mono text-[11px] capitalize ${badgeStyle}`}
                       >
                         {q.priority}
                       </span>

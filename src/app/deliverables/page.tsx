@@ -118,7 +118,7 @@ export default function DeliverablesPage() {
               ) : (
                 <ClipboardCopy aria-hidden="true" className="h-3.5 w-3.5" />
               )}
-              {copied ? "Copied Checklist!" : "Copy Checklist"}
+              {copied ? "Copied checklist" : "Copy checklist"}
             </button>
           </div>
 

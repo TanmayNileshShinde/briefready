@@ -74,7 +74,7 @@ export function HighlightedSource({
   }
 
   return (
-    <div className="rounded-2xl border border-white/10 bg-[#12111A]/90 p-4 text-sm leading-7 text-[#D8DAE5] whitespace-pre-wrap shadow-inner">
+    <div className="rounded-xl border border-white/[0.08] bg-[#111113] p-4 text-sm leading-7 text-[#E2E4EE] whitespace-pre-wrap">
       {segments.map((seg, i) => {
         if (seg.kind === "plain") {
           return <span key={i}>{seg.text}</span>;
@@ -83,14 +83,14 @@ export function HighlightedSource({
           activeQuote && seg.text.toLowerCase() === activeQuote.toLowerCase();
         const baseClasses =
           seg.kind === "confirmed"
-            ? "bg-[#48FFA4]/15 text-[#48FFA4] border-b border-[#48FFA4]/70"
-            : "bg-[#FF6E5B]/20 text-[#FFA094] border-b border-[#FF6E5B]/80";
+            ? "bg-emerald-500/15 text-emerald-200 border-b border-emerald-400/70"
+            : "bg-amber-500/15 text-amber-200 border-b border-amber-400/70";
         return (
           <mark
             key={i}
             title={`${seg.kind === "confirmed" ? "Confirmed" : "Unclear"}: ${seg.label || ""}`}
-            className={`rounded px-1 py-0.5 transition-all ${baseClasses} ${
-              isActive ? "ring-1 ring-white font-medium" : ""
+            className={`rounded px-1 py-0.5 transition-colors ${baseClasses} ${
+              isActive ? "ring-1 ring-[#F4F4F5]" : ""
             }`}
           >
             {seg.text}

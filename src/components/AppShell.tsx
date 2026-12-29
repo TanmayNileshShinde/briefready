@@ -4,19 +4,16 @@ import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  AlertTriangle,
+  AlertCircle,
   Archive,
   Check,
   ClipboardCopy,
   FileText,
-  FolderOpen,
   HelpCircle,
   ListChecks,
   MessageSquareText,
   Search,
   ShieldCheck,
-  Sparkles,
-  Zap,
 } from "lucide-react";
 import type { BriefAnalysisResult } from "@/types/brief";
 import { SAMPLE_REQUESTS } from "@/lib/sampleRequests";
@@ -85,7 +82,7 @@ export function AppShell({
     {
       href: "/",
       label: "3-Way Review",
-      icon: <AlertTriangle className="h-4 w-4" />,
+      icon: <AlertCircle className="h-4 w-4" strokeWidth={1.5} />,
       count: activeResult
         ? activeResult.confirmed.length +
           activeResult.unclear.length +
@@ -95,80 +92,67 @@ export function AppShell({
     {
       href: "/brief",
       label: "Editable Brief",
-      icon: <FileText className="h-4 w-4" />,
+      icon: <FileText className="h-4 w-4" strokeWidth={1.5} />,
     },
     {
       href: "/deliverables",
       label: "Deliverables",
-      icon: <ListChecks className="h-4 w-4" />,
+      icon: <ListChecks className="h-4 w-4" strokeWidth={1.5} />,
       count: activeResult ? activeResult.deliverables.length : undefined,
     },
     {
       href: "/questions",
       label: "Client Questions",
-      icon: <HelpCircle className="h-4 w-4" />,
+      icon: <HelpCircle className="h-4 w-4" strokeWidth={1.5} />,
       count: activeResult ? activeResult.clientQuestions.length : undefined,
     },
     {
       href: "/library",
       label: "Brief Library",
-      icon: <Archive className="h-4 w-4" />,
+      icon: <Archive className="h-4 w-4" strokeWidth={1.5} />,
     },
   ];
 
   return (
-    <div className="min-h-screen bg-[#0D0C12] p-2.5 sm:p-4 text-white">
-      <div className="mx-auto grid max-w-[1440px] grid-cols-1 gap-3.5 lg:grid-cols-12">
+    <div className="min-h-screen bg-[#111113] p-3 sm:p-4 text-[#F4F4F5]">
+      <div className="mx-auto grid max-w-[1440px] grid-cols-1 gap-4 lg:grid-cols-12">
         {/* LEFT SIDEBAR */}
-        <aside className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-[#161316] p-4 lg:col-span-3">
-          <div className="pointer-events-none absolute -left-12 -top-12 h-40 w-40 rounded-full bg-[#4C4CC4]/25 blur-3xl" />
-
-          <div className="relative space-y-5">
+        <aside className="flex flex-col justify-between rounded-2xl border border-white/[0.08] bg-[#17171A] p-4 lg:col-span-3">
+          <div className="space-y-5">
             <div className="flex items-center justify-between">
               <Link href="/" className="flex items-center gap-2.5">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#4C4CC4] text-white shadow-[0_0_20px_rgba(76,76,196,0.45)]">
-                  <ShieldCheck aria-hidden="true" className="h-4 w-4" />
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#5B6BFF] text-white">
+                  <ShieldCheck aria-hidden="true" className="h-4 w-4" strokeWidth={1.5} />
                 </div>
-                <span className="text-base font-semibold tracking-tight text-white">
+                <span className="text-base font-medium tracking-tight text-[#F4F4F5]">
                   BriefReady
                 </span>
               </Link>
-              <span className="rounded-md border border-white/10 bg-white/5 px-1.5 py-0.5 text-[10px] font-medium text-[#9CA3B4]">
-                v2.1
+              <span className="font-mono text-xs text-[#8E92A0]">
+                team tara
               </span>
-            </div>
-
-            <div className="flex items-center justify-between rounded-xl border border-white/5 bg-white/[0.03] px-3 py-2">
-              <div className="flex items-center gap-2.5">
-                <div className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-[#4C4CC4] to-[#FF6E5B] text-[11px] font-bold text-white">
-                  TT
-                </div>
-                <div>
-                  <p className="text-xs font-medium text-white">team tara</p>
-                  <p className="text-[10px] text-[#48FFA4]">Public • No Sign-In</p>
-                </div>
-              </div>
             </div>
 
             {onSelectSample && (
               <div className="relative">
                 <Search
                   aria-hidden="true"
-                  className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#9CA3B4]"
+                  strokeWidth={1.5}
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8E92A0]"
                 />
                 <input
                   type="text"
                   value={sampleFilter}
                   onChange={(e) => setSampleFilter(e.target.value)}
-                  aria-label="Search sample briefs"
-                  placeholder="Search sample briefs..."
-                  className="min-h-[44px] w-full rounded-xl border border-white/10 bg-white/[0.04] py-2 pl-9 pr-3 text-xs text-white placeholder:text-[#9CA3B4] focus:border-[#4C4CC4]"
+                  aria-label="Search samples"
+                  placeholder="Search samples"
+                  className="min-h-[40px] w-full rounded-xl border border-white/[0.08] bg-[#111113] py-2 pl-9 pr-3 text-xs text-[#F4F4F5] placeholder:text-[#8E92A0] focus:border-[#5B6BFF]"
                 />
               </div>
             )}
 
-            <div className="space-y-1.5">
-              <p className="px-2 text-[11px] font-semibold uppercase tracking-widest text-[#9CA3B4]">
+            <div className="space-y-2">
+              <p className="px-2 text-xs font-medium text-[#8E92A0]">
                 Pages
               </p>
               <nav aria-label="Primary pages" className="space-y-1">
@@ -179,18 +163,20 @@ export function AppShell({
                       key={item.href}
                       href={item.href}
                       aria-current={isActive ? "page" : undefined}
-                      className={`flex min-h-[44px] w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-medium transition-colors duration-150 ${
+                      className={`flex min-h-[40px] w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-medium transition-colors duration-150 ${
                         isActive
-                          ? "bg-white/10 text-white"
-                          : "text-[#B8BED0] hover:bg-white/[0.05] hover:text-white"
+                          ? "border border-white/10 bg-[#232329] text-[#F4F4F5]"
+                          : "border border-transparent text-[#A1A5B5] hover:bg-white/[0.04] hover:text-[#F4F4F5]"
                       }`}
                     >
                       <span className="flex items-center gap-2.5">
-                        <span aria-hidden="true">{item.icon}</span>
+                        <span aria-hidden="true" className="w-4 text-[#8E92A0]">
+                          {item.icon}
+                        </span>
                         {item.label}
                       </span>
                       {item.count !== undefined && (
-                        <span className="rounded-md bg-white/10 px-2 py-0.5 text-[11px] text-[#E2E4EE]">
+                        <span className="font-mono text-xs tabular-nums text-[#8E92A0]">
                           {item.count}
                         </span>
                       )}
@@ -201,9 +187,9 @@ export function AppShell({
             </div>
 
             {onSelectSample && (
-              <div className="space-y-1.5">
-                <p className="px-2 text-[11px] font-semibold uppercase tracking-widest text-[#9CA3B4]">
-                  Quick Samples
+              <div className="space-y-2">
+                <p className="px-2 text-xs font-medium text-[#8E92A0]">
+                  Quick samples
                 </p>
                 <div className="space-y-1">
                   {filteredSamples.map((sample) => (
@@ -211,10 +197,10 @@ export function AppShell({
                       key={sample.id}
                       type="button"
                       onClick={() => onSelectSample(sample.text)}
-                      className="flex min-h-[40px] w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs text-[#B8BED0] transition-colors duration-150 hover:bg-white/[0.05] hover:text-white"
+                      className="flex min-h-[36px] w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs text-[#A1A5B5] transition-colors duration-150 hover:bg-white/[0.04] hover:text-[#F4F4F5]"
                     >
                       <span className="truncate">{sample.label}</span>
-                      <span className="ml-2 shrink-0 text-[11px] text-[#9CA3B4]">
+                      <span className="ml-2 shrink-0 font-mono text-[11px] text-[#8E92A0]">
                         {sample.channel}
                       </span>
                     </button>
@@ -224,58 +210,49 @@ export function AppShell({
             )}
           </div>
 
-          <div className="relative mt-6 overflow-hidden rounded-2xl border border-white/10 bg-[#1B1821] p-3.5">
-            <div className="pointer-events-none absolute -bottom-8 -left-8 h-24 w-24 rounded-full bg-[#FF6E5B]/25 blur-2xl" />
-            <div className="relative space-y-2.5">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-white">
-                <Sparkles aria-hidden="true" className="h-3.5 w-3.5 text-[#FF6E5B]" />
-                Zero-Assumption Mode
-              </div>
-              <p className="text-[11px] leading-relaxed text-[#9CA3B4]">
-                Every Confirmed and Unclear item cites an exact substring from your request.
-              </p>
-              {onResetBlank ? (
-                <button
-                  type="button"
-                  onClick={onResetBlank}
-                  className="min-h-[44px] w-full cursor-pointer rounded-xl bg-white py-2.5 text-xs font-semibold text-[#161316] transition-colors duration-150 hover:bg-white/90"
-                >
-                  New Blank Review
-                </button>
-              ) : (
-                <Link
-                  href="/"
-                  className="flex min-h-[44px] w-full items-center justify-center rounded-xl bg-white py-2.5 text-xs font-semibold text-[#161316] transition-colors duration-150 hover:bg-white/90"
-                >
-                  Open Review Studio
-                </Link>
-              )}
-            </div>
+          <div className="mt-6 rounded-xl border border-white/[0.08] bg-[#1C1C21] p-4 space-y-2.5">
+            <p className="text-xs font-medium text-[#F4F4F5]">
+              Zero-assumption policy
+            </p>
+            <p className="text-xs leading-relaxed text-[#A1A5B5]">
+              Every Confirmed and Unclear item must cite an exact substring from the pasted request.
+            </p>
+            {onResetBlank ? (
+              <button
+                type="button"
+                onClick={onResetBlank}
+                className="min-h-[40px] w-full cursor-pointer rounded-lg bg-[#F4F4F5] py-2 text-xs font-medium text-[#111113] transition-colors duration-150 hover:bg-white"
+              >
+                New blank review
+              </button>
+            ) : (
+              <Link
+                href="/"
+                className="flex min-h-[40px] w-full items-center justify-center rounded-lg bg-[#F4F4F5] py-2 text-xs font-medium text-[#111113] transition-colors duration-150 hover:bg-white"
+              >
+                Open review studio
+              </Link>
+            )}
           </div>
         </aside>
 
         {/* CENTER WORKSPACE */}
         <main className="flex flex-col gap-3 lg:col-span-6">
           <div className="px-1">
-            <h1 className="text-lg font-semibold tracking-tight text-white sm:text-xl">
+            <h1 className="text-xl font-medium tracking-tight text-[#F4F4F5]">
               {title}
             </h1>
-            <p className="text-xs text-[#9CA3B4]">{subtitle}</p>
+            <p className="mt-0.5 text-xs text-[#A1A5B5]">{subtitle}</p>
           </div>
 
-          <div className="relative flex flex-1 flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-[#131222] via-[#100F19] to-[#121118] p-4 sm:p-5">
-            <div className="pointer-events-none absolute left-1/2 top-0 h-48 w-96 -translate-x-1/2 rounded-full bg-[#4C4CC4]/20 blur-3xl" />
-
-            <div className="relative mb-4 flex items-center justify-between border-b border-white/10 pb-3">
-              <span className="rounded-full border border-[#4C4CC4]/40 bg-[#4C4CC4]/15 px-2.5 py-0.5 text-[11px] font-medium text-[#B8B8FF]">
-                Quote-Grounded
+          <div className="flex flex-1 flex-col justify-between rounded-2xl border border-white/[0.08] bg-[#151519] p-4 sm:p-5">
+            <div className="mb-4 flex items-center justify-between border-b border-white/[0.08] pb-3">
+              <span className="text-xs font-medium text-[#A1A5B5]">
+                Quote-grounded review
               </span>
-              <div className="flex items-center gap-2">
-                <div className="flex h-6 w-6 items-center justify-center rounded-md bg-[#4C4CC4] text-white">
-                  <ShieldCheck aria-hidden="true" className="h-3.5 w-3.5" />
-                </div>
-                <span className="text-xs font-semibold text-white">BriefReady</span>
-              </div>
+              <span className="font-mono text-xs text-[#8E92A0]">
+                Public workspace
+              </span>
               <div className="flex items-center gap-2">
                 {activeResult && (
                   <>
@@ -286,12 +263,12 @@ export function AppShell({
                       }
                       aria-label="Copy client questions"
                       title="Copy client questions"
-                      className="flex min-h-[40px] min-w-[40px] cursor-pointer items-center justify-center rounded-full border border-white/10 bg-white/5 p-2 text-[#D8DAE5] transition-colors duration-150 hover:bg-white/10"
+                      className="flex min-h-[36px] min-w-[36px] cursor-pointer items-center justify-center rounded-lg border border-white/[0.08] bg-[#1C1C21] p-2 text-[#D8DAE5] transition-colors duration-150 hover:bg-white/[0.06]"
                     >
                       {copiedKey === "header-q" ? (
-                        <Check aria-hidden="true" className="h-4 w-4 text-[#48FFA4]" />
+                        <Check aria-hidden="true" className="h-4 w-4 text-emerald-400" strokeWidth={1.5} />
                       ) : (
-                        <MessageSquareText aria-hidden="true" className="h-4 w-4" />
+                        <MessageSquareText aria-hidden="true" className="h-4 w-4" strokeWidth={1.5} />
                       )}
                     </button>
                     <button
@@ -301,12 +278,12 @@ export function AppShell({
                       }
                       aria-label="Copy full Markdown brief"
                       title="Copy full Markdown brief"
-                      className="flex min-h-[40px] min-w-[40px] cursor-pointer items-center justify-center rounded-full border border-white/10 bg-white/5 p-2 text-[#D8DAE5] transition-colors duration-150 hover:bg-white/10"
+                      className="flex min-h-[36px] min-w-[36px] cursor-pointer items-center justify-center rounded-lg border border-white/[0.08] bg-[#1C1C21] p-2 text-[#D8DAE5] transition-colors duration-150 hover:bg-white/[0.06]"
                     >
                       {copiedKey === "header-b" ? (
-                        <Check aria-hidden="true" className="h-4 w-4 text-[#48FFA4]" />
+                        <Check aria-hidden="true" className="h-4 w-4 text-emerald-400" strokeWidth={1.5} />
                       ) : (
-                        <ClipboardCopy aria-hidden="true" className="h-4 w-4" />
+                        <ClipboardCopy aria-hidden="true" className="h-4 w-4" strokeWidth={1.5} />
                       )}
                     </button>
                   </>
@@ -314,129 +291,128 @@ export function AppShell({
               </div>
             </div>
 
-            <div className="relative flex-1 flex flex-col justify-between">
+            <div className="flex flex-1 flex-col justify-between">
               {children}
             </div>
           </div>
         </main>
 
         {/* RIGHT INSPECTOR */}
-        <aside className="flex flex-col justify-between rounded-2xl border border-white/10 bg-[#161316] p-4 lg:col-span-3">
+        <aside className="flex flex-col justify-between rounded-2xl border border-white/[0.08] bg-[#17171A] p-4 lg:col-span-3">
           <div className="space-y-4">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-base font-semibold text-white">AI Module</h2>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FF6E5B]/45 bg-[#FF6E5B]/10 px-2.5 py-1 text-[11px] font-medium text-[#FF8F80]">
-                <Zap aria-hidden="true" className="h-3 w-3 text-[#FF6E5B]" />
+              <h2 className="text-sm font-medium text-[#F4F4F5]">Pipeline</h2>
+              <span className="font-mono text-xs text-[#A1A5B5]">
                 {engineLabel}
               </span>
             </div>
 
             <div
               role="tablist"
-              aria-label="AI Module Panels"
-              className="flex gap-5 border-b border-white/10 text-xs font-semibold"
+              aria-label="Pipeline panels"
+              className="flex gap-5 border-b border-white/[0.08] text-xs font-medium"
             >
               <button
                 type="button"
                 role="tab"
                 aria-selected={rightTab === "evidence"}
                 onClick={() => setRightTab("evidence")}
-                className={`min-h-[40px] cursor-pointer pb-2.5 transition-colors duration-150 ${
+                className={`min-h-[36px] cursor-pointer pb-2.5 transition-colors duration-150 ${
                   rightTab === "evidence"
-                    ? "border-b-2 border-white text-white"
-                    : "text-[#9CA3B4] hover:text-white"
+                    ? "border-b-2 border-[#F4F4F5] text-[#F4F4F5]"
+                    : "text-[#8E92A0] hover:text-[#F4F4F5]"
                 }`}
               >
-                EVIDENCE
+                Evidence
               </button>
               <button
                 type="button"
                 role="tab"
                 aria-selected={rightTab === "export"}
                 onClick={() => setRightTab("export")}
-                className={`min-h-[40px] cursor-pointer pb-2.5 transition-colors duration-150 ${
+                className={`min-h-[36px] cursor-pointer pb-2.5 transition-colors duration-150 ${
                   rightTab === "export"
-                    ? "border-b-2 border-white text-white"
-                    : "text-[#9CA3B4] hover:text-white"
+                    ? "border-b-2 border-[#F4F4F5] text-[#F4F4F5]"
+                    : "text-[#8E92A0] hover:text-[#F4F4F5]"
                 }`}
               >
-                EXPORT
+                Export
               </button>
             </div>
 
             {rightTab === "evidence" ? (
               <div className="space-y-4">
-                <p className="text-xs leading-relaxed text-[#9CA3B4]">
-                  Two-stage pipeline: structured JSON extraction followed by programmatic substring verification.
+                <p className="text-xs leading-relaxed text-[#A1A5B5]">
+                  Structured JSON extraction followed by programmatic substring verification.
                 </p>
 
-                <div className="rounded-xl border border-[#4C4CC4]/45 bg-[#1B192B]/60 p-3 space-y-2.5">
+                <div className="rounded-xl border border-white/[0.08] bg-[#1C1C21] p-3.5 space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-white">
-                      <FolderOpen aria-hidden="true" className="h-3.5 w-3.5 text-[#FF6E5B]" />
-                      Verification Metrics
+                    <span className="text-xs font-medium text-[#F4F4F5]">
+                      Verification metrics
                     </span>
-                    <span className="rounded border border-[#4C4CC4]/50 bg-[#4C4CC4]/20 px-1.5 py-0.5 text-[10px] font-medium text-[#B8B8FF]">
-                      Live
+                    <span className="inline-flex items-center gap-1.5 text-[11px] text-[#A1A5B5]">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                      Active
                     </span>
                   </div>
                   <div className="grid grid-cols-3 gap-2 pt-1 text-center">
-                    <div className="rounded-lg bg-black/25 p-2">
-                      <p className="text-sm font-bold text-[#48FFA4]">
+                    <div className="rounded-lg bg-[#111113] p-2">
+                      <p className="text-sm font-medium tabular-nums text-emerald-400">
                         {activeResult
                           ? activeResult.verificationStats.verifiedQuotes
                           : "—"}
                       </p>
-                      <p className="text-[11px] text-[#9CA3B4]">Quotes</p>
+                      <p className="text-[11px] text-[#8E92A0]">Quotes</p>
                     </div>
-                    <div className="rounded-lg bg-black/25 p-2">
-                      <p className="text-sm font-bold text-white">
+                    <div className="rounded-lg bg-[#111113] p-2">
+                      <p className="text-sm font-medium tabular-nums text-[#F4F4F5]">
                         {activeResult
                           ? `${activeResult.verificationStats.clarityScore}%`
                           : "—"}
                       </p>
-                      <p className="text-[11px] text-[#9CA3B4]">Clarity</p>
+                      <p className="text-[11px] text-[#8E92A0]">Clarity</p>
                     </div>
-                    <div className="rounded-lg bg-black/25 p-2">
-                      <p className="text-sm font-bold text-[#FF8F80]">
+                    <div className="rounded-lg bg-[#111113] p-2">
+                      <p className="text-sm font-medium tabular-nums text-rose-400">
                         {activeResult
                           ? activeResult.verificationStats.downgradedItems
                           : "—"}
                       </p>
-                      <p className="text-[11px] text-[#9CA3B4]">Downgraded</p>
+                      <p className="text-[11px] text-[#8E92A0]">Downgraded</p>
                     </div>
                   </div>
                 </div>
 
-                <div className="space-y-3 pt-1">
-                  <p className="text-xs font-semibold text-white">Active Guardrails</p>
+                <div className="space-y-2.5 pt-1">
+                  <p className="text-xs font-medium text-[#F4F4F5]">Guardrails</p>
                   {[
                     {
-                      name: "Exact Quote Check",
-                      desc: "Downgrades unverified claims to Missing.",
+                      name: "Exact quote check",
+                      desc: "Downgrades unverified claims to Missing",
                       value: strictQuoteCheck,
                       toggle: () => setStrictQuoteCheck((v) => !v),
                     },
                     {
-                      name: "Placeholder-First",
-                      desc: "Marks unresolved fields 'To be confirmed'.",
+                      name: "Placeholder-first",
+                      desc: "Marks unresolved fields 'To be confirmed'",
                       value: placeholderFirst,
                       toggle: () => setPlaceholderFirst((v) => !v),
                     },
                     {
-                      name: "Priority Questions",
-                      desc: "Ranks client questions High / Medium / Low.",
+                      name: "Priority questions",
+                      desc: "Ranks questions High, Medium, or Low",
                       value: priorityRanking,
                       toggle: () => setPriorityRanking((v) => !v),
                     },
                   ].map((rule) => (
                     <div
                       key={rule.name}
-                      className="flex items-center justify-between gap-3 rounded-xl border border-white/5 bg-white/[0.02] p-2.5"
+                      className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-[#1C1C21]/60 p-3"
                     >
                       <div>
-                        <p className="text-xs font-medium text-white">{rule.name}</p>
-                        <p className="text-[11px] text-[#9CA3B4]">{rule.desc}</p>
+                        <p className="text-xs font-medium text-[#F4F4F5]">{rule.name}</p>
+                        <p className="text-[11px] text-[#8E92A0]">{rule.desc}</p>
                       </div>
                       <button
                         type="button"
@@ -444,13 +420,13 @@ export function AppShell({
                         aria-checked={rule.value}
                         onClick={rule.toggle}
                         aria-label={`Toggle ${rule.name}`}
-                        className={`relative h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors duration-150 ${
-                          rule.value ? "bg-[#48FFA4]" : "bg-white/20"
+                        className={`relative h-5 w-9 shrink-0 cursor-pointer rounded-full transition-colors duration-150 ${
+                          rule.value ? "bg-emerald-500" : "bg-white/20"
                         }`}
                       >
                         <span
-                          className={`absolute top-1 h-4 w-4 rounded-full bg-[#161316] transition-all duration-150 ${
-                            rule.value ? "left-6" : "left-1"
+                          className={`absolute top-0.5 h-4 w-4 rounded-full bg-[#111113] transition-all duration-150 ${
+                            rule.value ? "left-4" : "left-0.5"
                           }`}
                         />
                       </button>
@@ -459,8 +435,8 @@ export function AppShell({
                 </div>
               </div>
             ) : (
-              <div className="space-y-3">
-                <p className="text-xs text-[#9CA3B4]">
+              <div className="space-y-2.5">
+                <p className="text-xs text-[#A1A5B5]">
                   Copy clean deliverables or client follow-up questions in one click.
                 </p>
                 <button
@@ -470,14 +446,14 @@ export function AppShell({
                     activeResult &&
                     copyText("exp-brief", formatCleanBriefMarkdown(activeResult))
                   }
-                  className="flex min-h-[44px] w-full cursor-pointer items-center justify-between rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-xs font-medium text-white hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="flex min-h-[40px] w-full cursor-pointer items-center justify-between rounded-xl border border-white/[0.08] bg-[#1C1C21] px-3.5 py-2 text-xs font-medium text-[#F4F4F5] hover:bg-white/[0.06] disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <span>
                     {copiedKey === "exp-brief"
-                      ? "Copied Markdown Brief!"
-                      : "Copy Full Markdown Brief"}
+                      ? "Copied Markdown brief"
+                      : "Copy full Markdown brief"}
                   </span>
-                  <ClipboardCopy aria-hidden="true" className="h-3.5 w-3.5" />
+                  <ClipboardCopy aria-hidden="true" className="h-4 w-4 text-[#8E92A0]" strokeWidth={1.5} />
                 </button>
                 <button
                   type="button"
@@ -486,20 +462,20 @@ export function AppShell({
                     activeResult &&
                     copyText("exp-q", formatQuestionsMessage(activeResult))
                   }
-                  className="flex min-h-[44px] w-full cursor-pointer items-center justify-between rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-xs font-medium text-white hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="flex min-h-[40px] w-full cursor-pointer items-center justify-between rounded-xl border border-white/[0.08] bg-[#1C1C21] px-3.5 py-2 text-xs font-medium text-[#F4F4F5] hover:bg-white/[0.06] disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <span>
                     {copiedKey === "exp-q"
-                      ? "Copied Client Questions!"
-                      : "Copy WhatsApp / Email Questions"}
+                      ? "Copied client questions"
+                      : "Copy WhatsApp or email questions"}
                   </span>
-                  <MessageSquareText aria-hidden="true" className="h-3.5 w-3.5" />
+                  <MessageSquareText aria-hidden="true" className="h-4 w-4 text-[#8E92A0]" strokeWidth={1.5} />
                 </button>
               </div>
             )}
           </div>
 
-          <div className="mt-4 border-t border-white/10 pt-3 text-[11px] text-[#9CA3B4]">
+          <div className="mt-4 border-t border-white/[0.08] pt-3 text-[11px] text-[#8E92A0]">
             CodeOfDuty Hackathon • Round 2 Build
           </div>
         </aside>

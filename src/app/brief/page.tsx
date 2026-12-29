@@ -83,7 +83,7 @@ export default function EditableBriefPage() {
               ) : (
                 <ClipboardCopy aria-hidden="true" className="h-3.5 w-3.5" />
               )}
-              {copied ? "Copied Markdown!" : "Copy Clean Brief"}
+              {copied ? "Copied Markdown" : "Copy clean brief"}
             </button>
           </div>
 
