@@ -49,11 +49,19 @@ export interface VerificationStats {
   clarityScore: number;
 }
 
+export interface ThreadMessage {
+  id: string;
+  label: string;
+  text: string;
+  addedAt: number;
+}
+
 export interface BriefAnalysisResult {
   clientName?: string;
   engine: "nvidia" | "gemini" | "groq" | "deterministic";
   aiNotice?: string;
   originalRequest: string;
+  threadMessages?: ThreadMessage[];
   confirmed: BriefItem[];
   unclear: BriefItem[];
   missing: BriefItem[];

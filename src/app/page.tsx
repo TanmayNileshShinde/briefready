@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Check, ClipboardCopy, Loader2, Plus } from "lucide-react";
-import type { BriefAnalysisResult, BriefItem } from "@/types/brief";
+import type { BriefAnalysisResult, BriefItem, ThreadMessage } from "@/types/brief";
 import { SAMPLE_REQUESTS } from "@/lib/sampleRequests";
 import { HighlightedSource } from "@/components/HighlightedSource";
 import { AppShell } from "@/components/AppShell";
@@ -25,7 +25,9 @@ export default function ReviewStudioPage() {
   const [showNewClient, setShowNewClient] = useState(false);
 
   const [requestText, setRequestText] = useState(SAMPLE_REQUESTS[0].text);
+  const [followUpText, setFollowUpText] = useState("");
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [isMergingFollowUp, setIsMergingFollowUp] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<BriefAnalysisResult | null>(null);
   const [activeQuote, setActiveQuote] = useState<string | null>(null);
@@ -39,7 +41,7 @@ export default function ReviewStudioPage() {
     const saved = loadActiveBrief();
     if (saved) {
       setResult(saved);
-      setRequestText(saved.originalRequest);
+      setRequestText(saved.threadMessages?.[0]?.text || saved.originalRequest);
       if (saved.clientName) setSelectedClient(saved.clientName);
     }
   }, []);
@@ -83,9 +85,16 @@ export default function ReviewStudioPage() {
         setError(data?.error || "Failed to analyze request.");
         return;
       }
+      const initialMessage: ThreadMessage = {
+        id: `msg-${Date.now()}`,
+        label: "Initial request",
+        text: textToAnalyze,
+        addedAt: Date.now(),
+      };
       const typed: BriefAnalysisResult = {
         ...(data as BriefAnalysisResult),
         clientName: selectedClient,
+        threadMessages: [initialMessage],
       };
       setResult(typed);
       saveActiveBrief(typed);
@@ -94,6 +103,70 @@ export default function ReviewStudioPage() {
       setError("Network error while analyzing request. Please try again.");
     } finally {
       setIsAnalyzing(false);
+    }
+  };
+
+  const handleMergeFollowUp = async () => {
+    const trimmed = followUpText.trim();
+    if (!result || trimmed.length < 3) {
+      setError("Please paste the client's reply before updating the brief.");
+      return;
+    }
+
+    const existingThread: ThreadMessage[] =
+      result.threadMessages && result.threadMessages.length > 0
+        ? result.threadMessages
+        : [
+            {
+              id: "msg-initial",
+              label: "Initial request",
+              text: result.originalRequest,
+              addedAt: Date.now(),
+            },
+          ];
+
+    const nextMsg: ThreadMessage = {
+      id: `msg-${Date.now()}`,
+      label: `Client reply ${existingThread.length}`,
+      text: trimmed,
+      addedAt: Date.now(),
+    };
+
+    const nextThread = [...existingThread, nextMsg];
+    const combinedText = nextThread
+      .map((m) => `[${m.label}]\n${m.text}`)
+      .join("\n\n");
+
+    setIsMergingFollowUp(true);
+    setError(null);
+    setActiveQuote(null);
+    try {
+      const res = await fetch("/api/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          requestText: combinedText,
+          clientName: result.clientName || selectedClient,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data?.error || "Failed to merge client reply.");
+        return;
+      }
+      const updated: BriefAnalysisResult = {
+        ...(data as BriefAnalysisResult),
+        clientName: result.clientName || selectedClient,
+        threadMessages: nextThread,
+      };
+      setResult(updated);
+      setFollowUpText("");
+      saveActiveBrief(updated);
+      saveToBriefLibrary(updated, updated.clientName || selectedClient);
+    } catch {
+      setError("Network error while merging client reply. Please try again.");
+    } finally {
+      setIsMergingFollowUp(false);
     }
   };
 
@@ -276,7 +349,12 @@ export default function ReviewStudioPage() {
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-medium text-[#D8DAE5]">
-                    Quoted source
+                    Quoted source{" "}
+                    {result.threadMessages && result.threadMessages.length > 1 && (
+                      <span className="ml-1 font-mono text-[11px] text-[#9CA3B4]">
+                        ({result.threadMessages.length} messages)
+                      </span>
+                    )}
                   </span>
                   <div className="flex items-center gap-3 text-[#9CA3B4]">
                     <span className="inline-flex items-center gap-1.5">
@@ -332,6 +410,40 @@ export default function ReviewStudioPage() {
                 <pre className="whitespace-pre-wrap rounded-xl border border-white/[0.08] bg-[#17171A] p-4 font-sans text-xs leading-relaxed text-[#E2E4EE]">
                   {formatQuestionsMessage(result)}
                 </pre>
+              </div>
+
+              {/* Paste Client Follow-Up Reply */}
+              <div className="rounded-2xl border border-white/[0.08] bg-[#17171A] p-4 space-y-2.5">
+                <label
+                  htmlFor="client-followup-input"
+                  className="block text-xs font-medium text-[#D8DAE5]"
+                >
+                  Client replied back? Paste their reply to update this brief
+                </label>
+                <textarea
+                  id="client-followup-input"
+                  value={followUpText}
+                  onChange={(e) => setFollowUpText(e.target.value)}
+                  rows={3}
+                  placeholder="Paste the client's follow-up message (past messages are kept)..."
+                  className="w-full rounded-xl border border-white/[0.08] bg-[#111113] p-3 text-xs leading-relaxed text-[#F4F4F5] placeholder:text-[#8E92A0] focus:border-[#5B6BFF]"
+                />
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] text-[#8E92A0]">
+                    Keeps all previous messages in thread
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleMergeFollowUp}
+                    disabled={isMergingFollowUp || !followUpText.trim()}
+                    className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg bg-[#5B6BFF] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#4c5ce6] disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {isMergingFollowUp && (
+                      <Loader2 aria-hidden="true" className="h-3.5 w-3.5 animate-spin" />
+                    )}
+                    {isMergingFollowUp ? "Updating brief..." : "Update brief with reply"}
+                  </button>
+                </div>
               </div>
             </>
           )}
