@@ -79,18 +79,28 @@ export function AppShell({
           </div>
 
           {activeResult && (
-            <button
-              type="button"
-              onClick={handleCopyBrief}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#F4F4F5] px-3 py-1.5 text-xs font-medium text-[#111113] hover:bg-white"
-            >
-              {copied ? (
-                <Check aria-hidden="true" className="h-3.5 w-3.5 text-emerald-700" strokeWidth={1.75} />
-              ) : (
-                <ClipboardCopy aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={1.5} />
+            <div className="flex items-center gap-3">
+              {activeResult.clientName && (
+                <span className="text-xs text-[#9CA3B4]">
+                  Client:{" "}
+                  <span className="text-[#F4F4F5] font-medium">
+                    {activeResult.clientName}
+                  </span>
+                </span>
               )}
-              {copied ? "Copied brief" : "Copy brief"}
-            </button>
+              <button
+                type="button"
+                onClick={handleCopyBrief}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#F4F4F5] px-3 py-1.5 text-xs font-medium text-[#111113] hover:bg-white"
+              >
+                {copied ? (
+                  <Check aria-hidden="true" className="h-3.5 w-3.5 text-emerald-700" strokeWidth={1.75} />
+                ) : (
+                  <ClipboardCopy aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={1.5} />
+                )}
+                {copied ? "Copied brief" : "Copy brief"}
+              </button>
+            </div>
           )}
         </div>
       </header>

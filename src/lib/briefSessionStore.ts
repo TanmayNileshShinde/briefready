@@ -2,11 +2,66 @@ import type { BriefAnalysisResult } from "@/types/brief";
 
 const ACTIVE_KEY = "briefready_active_result_v1";
 const LIBRARY_KEY = "briefready_library_v1";
+const CLIENTS_KEY = "briefready_clients_v1";
+const ACTIVE_CLIENT_KEY = "briefready_active_client_v1";
+
+export const DEFAULT_CLIENTS = [
+  "Sweet Crust Bakery",
+  "Acme HR Team",
+  "Urban Loom Store",
+];
 
 export interface SavedBriefEntry {
   id: string;
+  clientName: string;
   savedAt: number;
   result: BriefAnalysisResult;
+}
+
+export function loadClients(): string[] {
+  if (typeof window === "undefined") return DEFAULT_CLIENTS;
+  try {
+    const raw = window.localStorage.getItem(CLIENTS_KEY);
+    if (!raw) return DEFAULT_CLIENTS;
+    const parsed = JSON.parse(raw) as string[];
+    return Array.isArray(parsed) && parsed.length > 0 ? parsed : DEFAULT_CLIENTS;
+  } catch {
+    return DEFAULT_CLIENTS;
+  }
+}
+
+export function addClient(name: string): string[] {
+  const trimmed = name.trim();
+  if (!trimmed) return loadClients();
+  const existing = loadClients();
+  if (existing.some((c) => c.toLowerCase() === trimmed.toLowerCase())) {
+    return existing;
+  }
+  const next = [trimmed, ...existing];
+  try {
+    window.localStorage.setItem(CLIENTS_KEY, JSON.stringify(next));
+  } catch {
+    // ignore
+  }
+  return next;
+}
+
+export function loadActiveClient(): string {
+  if (typeof window === "undefined") return DEFAULT_CLIENTS[0];
+  try {
+    return window.localStorage.getItem(ACTIVE_CLIENT_KEY) || DEFAULT_CLIENTS[0];
+  } catch {
+    return DEFAULT_CLIENTS[0];
+  }
+}
+
+export function saveActiveClient(name: string): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(ACTIVE_CLIENT_KEY, name);
+  } catch {
+    // ignore
+  }
 }
 
 export function loadActiveBrief(): BriefAnalysisResult | null {
@@ -28,7 +83,7 @@ export function saveActiveBrief(result: BriefAnalysisResult | null): void {
     }
     window.localStorage.setItem(ACTIVE_KEY, JSON.stringify(result));
   } catch {
-    // ignore storage quota errors
+    // ignore
   }
 }
 
@@ -37,23 +92,36 @@ export function loadBriefLibrary(): SavedBriefEntry[] {
   try {
     const raw = window.localStorage.getItem(LIBRARY_KEY);
     const parsed = raw ? (JSON.parse(raw) as SavedBriefEntry[]) : [];
-    return Array.isArray(parsed) ? parsed : [];
+    if (!Array.isArray(parsed)) return [];
+    return parsed.map((entry) => ({
+      ...entry,
+      clientName: entry.clientName || entry.result?.clientName || "General Client",
+    }));
   } catch {
     return [];
   }
 }
 
-export function saveToBriefLibrary(result: BriefAnalysisResult): SavedBriefEntry[] {
+export function saveToBriefLibrary(
+  result: BriefAnalysisResult,
+  clientName: string
+): SavedBriefEntry[] {
+  const cleanClient = clientName.trim() || "General Client";
   const existing = loadBriefLibrary();
   const entry: SavedBriefEntry = {
     id: `brief-${Date.now()}`,
+    clientName: cleanClient,
     savedAt: Date.now(),
-    result,
+    result: { ...result, clientName: cleanClient },
   };
   const deduped = existing.filter(
-    (item) => item.result.originalRequest.trim() !== result.originalRequest.trim()
+    (item) =>
+      !(
+        item.clientName === cleanClient &&
+        item.result.originalRequest.trim() === result.originalRequest.trim()
+      )
   );
-  const next = [entry, ...deduped].slice(0, 15);
+  const next = [entry, ...deduped].slice(0, 30);
   try {
     window.localStorage.setItem(LIBRARY_KEY, JSON.stringify(next));
   } catch {
@@ -74,6 +142,7 @@ export function removeFromBriefLibrary(id: string): SavedBriefEntry[] {
 
 export function formatCleanBriefMarkdown(data: BriefAnalysisResult): string {
   const b = data.draftBrief;
+  const clientLine = data.clientName ? `**Client:** ${data.clientName}\n\n` : "";
   const deliverablesMd = data.deliverables
     .map(
       (d) =>
@@ -89,7 +158,7 @@ export function formatCleanBriefMarkdown(data: BriefAnalysisResult): string {
   return [
     `# ${b.projectTitle}`,
     ``,
-    `## Summary`,
+    `${clientLine}## Summary`,
     b.summary,
     ``,
     `## Target Users`,

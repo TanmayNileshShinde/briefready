@@ -50,6 +50,7 @@ export interface VerificationStats {
 }
 
 export interface BriefAnalysisResult {
+  clientName?: string;
   engine: "nvidia" | "gemini" | "groq" | "deterministic";
   originalRequest: string;
   confirmed: BriefItem[];

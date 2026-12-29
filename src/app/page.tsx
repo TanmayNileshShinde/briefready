@@ -2,18 +2,27 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Loader2 } from "lucide-react";
+import { ArrowRight, Loader2, Plus } from "lucide-react";
 import type { BriefAnalysisResult, BriefItem } from "@/types/brief";
 import { SAMPLE_REQUESTS } from "@/lib/sampleRequests";
 import { HighlightedSource } from "@/components/HighlightedSource";
 import { AppShell } from "@/components/AppShell";
 import {
+  addClient,
   loadActiveBrief,
+  loadActiveClient,
+  loadClients,
   saveActiveBrief,
+  saveActiveClient,
   saveToBriefLibrary,
 } from "@/lib/briefSessionStore";
 
 export default function ReviewStudioPage() {
+  const [clients, setClients] = useState<string[]>([]);
+  const [selectedClient, setSelectedClient] = useState("Sweet Crust Bakery");
+  const [newClientName, setNewClientName] = useState("");
+  const [showNewClient, setShowNewClient] = useState(false);
+
   const [requestText, setRequestText] = useState(SAMPLE_REQUESTS[0].text);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -21,12 +30,32 @@ export default function ReviewStudioPage() {
   const [activeQuote, setActiveQuote] = useState<string | null>(null);
 
   useEffect(() => {
+    setClients(loadClients());
+    const savedClient = loadActiveClient();
+    setSelectedClient(savedClient);
+
     const saved = loadActiveBrief();
     if (saved) {
       setResult(saved);
       setRequestText(saved.originalRequest);
+      if (saved.clientName) setSelectedClient(saved.clientName);
     }
   }, []);
+
+  const handleSelectClient = (name: string) => {
+    setSelectedClient(name);
+    saveActiveClient(name);
+  };
+
+  const handleCreateClient = () => {
+    const trimmed = newClientName.trim();
+    if (!trimmed) return;
+    const updated = addClient(trimmed);
+    setClients(updated);
+    handleSelectClient(trimmed);
+    setNewClientName("");
+    setShowNewClient(false);
+  };
 
   const handleAnalyze = async () => {
     const textToAnalyze = requestText.trim();
@@ -49,10 +78,13 @@ export default function ReviewStudioPage() {
         setError(data?.error || "Failed to analyze request.");
         return;
       }
-      const typed = data as BriefAnalysisResult;
+      const typed: BriefAnalysisResult = {
+        ...(data as BriefAnalysisResult),
+        clientName: selectedClient,
+      };
       setResult(typed);
       saveActiveBrief(typed);
-      saveToBriefLibrary(typed);
+      saveToBriefLibrary(typed, selectedClient);
     } catch {
       setError("Network error while analyzing request. Please try again.");
     } finally {
@@ -118,14 +150,69 @@ export default function ReviewStudioPage() {
   return (
     <AppShell
       title="Project Brief Review"
-      subtitle="Paste a vague client request to separate confirmed requirements from unclear wording and missing decisions."
+      subtitle="Select a client, paste their request, and separate confirmed facts from unclear wording and missing decisions."
       activeResult={result}
     >
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Left: Input & Quoted Source */}
+        {/* Left: Client + Input + Quoted Source */}
         <section className="space-y-5 lg:col-span-5">
           <div className="rounded-2xl border border-white/[0.08] bg-[#17171A] p-4 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+            {/* Client Selector */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <label
+                  htmlFor="client-select"
+                  className="text-xs font-medium text-[#D8DAE5]"
+                >
+                  Client
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setShowNewClient((v) => !v)}
+                  className="inline-flex cursor-pointer items-center gap-1 text-xs text-[#9CA3B4] hover:text-[#F4F4F5]"
+                >
+                  <Plus aria-hidden="true" className="h-3.5 w-3.5" />
+                  New client
+                </button>
+              </div>
+
+              {showNewClient ? (
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={newClientName}
+                    onChange={(e) => setNewClientName(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") handleCreateClient();
+                    }}
+                    placeholder="Client or company name"
+                    className="min-h-[38px] flex-1 rounded-xl border border-white/[0.08] bg-[#111113] px-3 py-1.5 text-xs text-[#F4F4F5] placeholder:text-[#8E92A0] focus:border-[#5B6BFF]"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleCreateClient}
+                    className="cursor-pointer rounded-xl bg-[#F4F4F5] px-3 py-1.5 text-xs font-medium text-[#111113] hover:bg-white"
+                  >
+                    Save
+                  </button>
+                </div>
+              ) : (
+                <select
+                  id="client-select"
+                  value={selectedClient}
+                  onChange={(e) => handleSelectClient(e.target.value)}
+                  className="min-h-[38px] w-full rounded-xl border border-white/[0.08] bg-[#111113] px-3 py-1.5 text-xs text-[#F4F4F5] focus:border-[#5B6BFF]"
+                >
+                  {clients.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
               <label
                 htmlFor="client-request-input"
                 className="text-xs font-medium text-[#D8DAE5]"
@@ -133,12 +220,13 @@ export default function ReviewStudioPage() {
                 Client request
               </label>
               <div className="flex gap-2">
-                {SAMPLE_REQUESTS.map((sample) => (
+                {SAMPLE_REQUESTS.map((sample, idx) => (
                   <button
                     key={sample.id}
                     type="button"
                     onClick={() => {
                       setRequestText(sample.text);
+                      if (clients[idx]) handleSelectClient(clients[idx]);
                       setError(null);
                     }}
                     className="cursor-pointer text-xs text-[#9CA3B4] hover:text-[#F4F4F5]"
@@ -158,9 +246,7 @@ export default function ReviewStudioPage() {
               className="w-full rounded-xl border border-white/[0.08] bg-[#111113] p-3 text-sm leading-relaxed text-[#F4F4F5] placeholder:text-[#8E92A0] focus:border-[#5B6BFF]"
             />
 
-            {error && (
-              <p className="text-xs text-rose-400">{error}</p>
-            )}
+            {error && <p className="text-xs text-rose-400">{error}</p>}
 
             <div className="flex items-center justify-between">
               <span className="text-xs text-[#8E92A0]">
