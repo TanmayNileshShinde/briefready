@@ -2,10 +2,48 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --surface-bg: #0D0C12;
+  --surface-panel: #161316;
+  --surface-canvas: #12111D;
+  --surface-card: #181622;
+  --accent-indigo: #4C4CC4;
+  --accent-mint: #48FFA4;
+  --accent-coral: #FF6E5B;
+  --text-primary: #FFFFFF;
+  --text-secondary: #D8DAE5;
+  --text-muted: #9CA3B4;
+}
+
 @layer base {
+  html {
+    scroll-padding-top: 1.5rem;
+  }
+
   body {
-    background-color: #0D0C12;
-    color: #FFFFFF;
+    background-color: var(--surface-bg);
+    color: var(--text-primary);
+  }
+
+  /* WCAG 2.2 visible keyboard focus indicators */
+  button:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  a:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid #818CF8;
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
@@ -20,10 +58,10 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.26);
 }

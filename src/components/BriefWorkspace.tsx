@@ -276,7 +276,7 @@ export function BriefWorkspace() {
         </div>
 
         {items.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-white/10 bg-white/[0.02] px-3.5 py-2.5 text-xs text-[#6E7282]">
+          <p className="rounded-xl border border-dashed border-white/10 bg-white/[0.02] px-3.5 py-2.5 text-xs text-[#9CA3B4]">
             {emptyLabel}
           </p>
         ) : (
@@ -288,15 +288,15 @@ export function BriefWorkspace() {
                   item.sourceQuote && setActiveQuote(item.sourceQuote)
                 }
                 onMouseLeave={() => setActiveQuote(null)}
-                className="rounded-xl border border-white/10 bg-[#181622]/85 p-3.5 transition hover:border-white/25"
+                className="rounded-xl border border-white/10 bg-[#181622]/90 p-3.5 transition-colors duration-150 hover:border-white/25"
               >
                 <div className="flex items-start justify-between gap-2">
                   <p className="text-sm font-medium text-white">{item.title}</p>
-                  <span className="shrink-0 rounded-md border border-white/10 bg-white/5 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-[#8E92A4]">
+                  <span className="shrink-0 rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wider text-[#B8BED0]">
                     {item.category}
                   </span>
                 </div>
-                <p className="mt-1 text-xs leading-relaxed text-[#8E92A4]">
+                <p className="mt-1 text-xs leading-relaxed text-[#B8BED0]">
                   {item.detail}
                 </p>
                 {item.clarificationReason && (
@@ -391,22 +391,23 @@ export function BriefWorkspace() {
 
             {/* Search Input */}
             <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#6E7282]" />
+              <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#9CA3B4]" />
               <input
                 type="text"
                 value={sampleFilter}
                 onChange={(e) => setSampleFilter(e.target.value)}
+                aria-label="Search sample briefs"
                 placeholder="Search sample briefs..."
-                className="w-full rounded-xl border border-white/10 bg-white/[0.04] py-2 pl-8 pr-3 text-xs text-white placeholder:text-[#6E7282] focus:border-[#4C4CC4] focus:outline-none"
+                className="min-h-[44px] w-full rounded-xl border border-white/10 bg-white/[0.04] py-2 pl-9 pr-3 text-xs text-white placeholder:text-[#9CA3B4] focus:border-[#4C4CC4]"
               />
             </div>
 
             {/* Primary Navigation */}
             <div className="space-y-1.5">
-              <p className="px-2 text-[10px] font-semibold uppercase tracking-widest text-[#6E7282]">
+              <p className="px-2 text-[11px] font-semibold uppercase tracking-widest text-[#9CA3B4]">
                 Workspace
               </p>
-              <nav className="space-y-1">
+              <nav aria-label="Workspace sections" className="space-y-1">
                 {navItems.map((item) => {
                   const isActive = activeTab === item.id;
                   return (
@@ -414,18 +415,19 @@ export function BriefWorkspace() {
                       key={item.id}
                       type="button"
                       onClick={() => setActiveTab(item.id)}
-                      className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-medium transition ${
+                      aria-current={isActive ? "page" : undefined}
+                      className={`flex min-h-[44px] w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-xs font-medium transition-colors duration-150 ${
                         isActive
                           ? "bg-white/10 text-white"
-                          : "text-[#8E92A4] hover:bg-white/[0.04] hover:text-white"
+                          : "text-[#B8BED0] hover:bg-white/[0.05] hover:text-white"
                       }`}
                     >
                       <span className="flex items-center gap-2.5">
-                        {item.icon}
+                        <span aria-hidden="true">{item.icon}</span>
                         {item.label}
                       </span>
                       {item.count !== undefined && (
-                        <span className="rounded-md bg-white/10 px-1.5 py-0.5 text-[10px] text-[#D8DAE5]">
+                        <span className="rounded-md bg-white/10 px-2 py-0.5 text-[11px] text-[#E2E4EE]">
                           {item.count}
                         </span>
                       )}
@@ -437,7 +439,7 @@ export function BriefWorkspace() {
 
             {/* Sample Brief History */}
             <div className="space-y-1.5">
-              <p className="px-2 text-[10px] font-semibold uppercase tracking-widest text-[#6E7282]">
+              <p className="px-2 text-[11px] font-semibold uppercase tracking-widest text-[#9CA3B4]">
                 Quick Samples
               </p>
               <div className="space-y-1">
@@ -449,10 +451,10 @@ export function BriefWorkspace() {
                       setRequestText(sample.text);
                       setError(null);
                     }}
-                    className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs text-[#8E92A4] transition hover:bg-white/[0.04] hover:text-white"
+                    className="flex min-h-[40px] w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs text-[#B8BED0] transition-colors duration-150 hover:bg-white/[0.05] hover:text-white"
                   >
                     <span className="truncate">{sample.label}</span>
-                    <span className="ml-2 shrink-0 text-[10px] text-[#6E7282]">
+                    <span className="ml-2 shrink-0 text-[11px] text-[#9CA3B4]">
                       {sample.channel}
                     </span>
                   </button>
@@ -479,7 +481,7 @@ export function BriefWorkspace() {
                   setResult(null);
                   setError(null);
                 }}
-                className="w-full rounded-xl bg-white py-2 text-xs font-semibold text-[#161316] transition hover:bg-white/90"
+                className="min-h-[44px] w-full cursor-pointer rounded-xl bg-white py-2.5 text-xs font-semibold text-[#161316] transition-colors duration-150 hover:bg-white/90"
               >
                 New Blank Review
               </button>
@@ -517,7 +519,7 @@ export function BriefWorkspace() {
                 </div>
                 <span className="text-xs font-semibold text-white">BriefReady</span>
               </div>
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-2">
                 {result && (
                   <>
                     <button
@@ -525,13 +527,14 @@ export function BriefWorkspace() {
                       onClick={() =>
                         copyText("header-q", formatQuestionsMessage(result))
                       }
+                      aria-label="Copy client questions"
                       title="Copy client questions"
-                      className="rounded-full border border-white/10 bg-white/5 p-1.5 text-[#D8DAE5] transition hover:bg-white/10"
+                      className="flex min-h-[40px] min-w-[40px] cursor-pointer items-center justify-center rounded-full border border-white/10 bg-white/5 p-2 text-[#D8DAE5] transition-colors duration-150 hover:bg-white/10"
                     >
                       {copiedKey === "header-q" ? (
-                        <Check className="h-3.5 w-3.5 text-[#48FFA4]" />
+                        <Check aria-hidden="true" className="h-4 w-4 text-[#48FFA4]" />
                       ) : (
-                        <MessageSquareText className="h-3.5 w-3.5" />
+                        <MessageSquareText aria-hidden="true" className="h-4 w-4" />
                       )}
                     </button>
                     <button
@@ -539,13 +542,14 @@ export function BriefWorkspace() {
                       onClick={() =>
                         copyText("header-b", formatCleanBriefMarkdown(result))
                       }
+                      aria-label="Copy full Markdown brief"
                       title="Copy full Markdown brief"
-                      className="rounded-full border border-white/10 bg-white/5 p-1.5 text-[#D8DAE5] transition hover:bg-white/10"
+                      className="flex min-h-[40px] min-w-[40px] cursor-pointer items-center justify-center rounded-full border border-white/10 bg-white/5 p-2 text-[#D8DAE5] transition-colors duration-150 hover:bg-white/10"
                     >
                       {copiedKey === "header-b" ? (
-                        <Check className="h-3.5 w-3.5 text-[#48FFA4]" />
+                        <Check aria-hidden="true" className="h-4 w-4 text-[#48FFA4]" />
                       ) : (
-                        <ClipboardCopy className="h-3.5 w-3.5" />
+                        <ClipboardCopy aria-hidden="true" className="h-4 w-4" />
                       )}
                     </button>
                   </>
@@ -853,16 +857,20 @@ export function BriefWorkspace() {
               )}
 
               {/* Prompt Composer Bar */}
-              <div className="flex items-end gap-2">
-                <div className="flex-1 rounded-2xl border border-white/15 bg-[#171622]/90 p-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] focus-within:border-[#4C4CC4]">
+              <div className="flex items-end gap-2.5">
+                <div className="flex-1 rounded-2xl border border-white/15 bg-[#171622]/90 p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] focus-within:border-[#4C4CC4]">
+                  <label htmlFor="client-request-input" className="sr-only">
+                    Client project request
+                  </label>
                   <textarea
+                    id="client-request-input"
                     value={requestText}
                     onChange={(e) => setRequestText(e.target.value)}
                     rows={3}
                     placeholder="Paste a vague WhatsApp, Slack, or email project request..."
-                    className="w-full resize-none bg-transparent text-xs leading-relaxed text-white placeholder:text-[#6E7282] focus:outline-none"
+                    className="w-full resize-none bg-transparent text-sm leading-relaxed text-white placeholder:text-[#9CA3B4] focus:outline-none"
                   />
-                  <div className="mt-1 flex items-center justify-between border-t border-white/5 pt-1.5 text-[10px] text-[#6E7282]">
+                  <div className="mt-1.5 flex items-center justify-between border-t border-white/5 pt-1.5 text-[11px] text-[#9CA3B4]">
                     <span>{requestText.trim().length} chars</span>
                     <span>Quotes verified against pasted text</span>
                   </div>
@@ -873,12 +881,12 @@ export function BriefWorkspace() {
                   disabled={isAnalyzing}
                   aria-label="Generate Brief Review"
                   title="Generate Brief Review"
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-[#161316] shadow-md transition hover:bg-white/90 disabled:opacity-60"
+                  className="flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-white text-[#161316] shadow-md transition-colors duration-150 hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {isAnalyzing ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <Loader2 aria-hidden="true" className="h-5 w-5 animate-spin" />
                   ) : (
-                    <ArrowUp className="h-4 w-4" />
+                    <ArrowUp aria-hidden="true" className="h-5 w-5" />
                   )}
                 </button>
               </div>
@@ -899,25 +907,29 @@ export function BriefWorkspace() {
             </div>
 
             {/* Underline Tabs */}
-            <div className="flex gap-5 border-b border-white/10 text-xs font-semibold">
+            <div role="tablist" aria-label="AI Module Panels" className="flex gap-5 border-b border-white/10 text-xs font-semibold">
               <button
                 type="button"
+                role="tab"
+                aria-selected={rightTab === "evidence"}
                 onClick={() => setRightTab("evidence")}
-                className={`pb-2.5 transition ${
+                className={`min-h-[40px] cursor-pointer pb-2.5 transition-colors duration-150 ${
                   rightTab === "evidence"
                     ? "border-b-2 border-white text-white"
-                    : "text-[#6E7282] hover:text-white"
+                    : "text-[#9CA3B4] hover:text-white"
                 }`}
               >
                 EVIDENCE
               </button>
               <button
                 type="button"
+                role="tab"
+                aria-selected={rightTab === "export"}
                 onClick={() => setRightTab("export")}
-                className={`pb-2.5 transition ${
+                className={`min-h-[40px] cursor-pointer pb-2.5 transition-colors duration-150 ${
                   rightTab === "export"
                     ? "border-b-2 border-white text-white"
-                    : "text-[#6E7282] hover:text-white"
+                    : "text-[#9CA3B4] hover:text-white"
                 }`}
               >
                 EXPORT
@@ -997,19 +1009,21 @@ export function BriefWorkspace() {
                         <p className="text-xs font-medium text-white">
                           {rule.name}
                         </p>
-                        <p className="text-[11px] text-[#6E7282]">{rule.desc}</p>
+                        <p className="text-[11px] text-[#9CA3B4]">{rule.desc}</p>
                       </div>
                       <button
                         type="button"
+                        role="switch"
+                        aria-checked={rule.value}
                         onClick={rule.toggle}
                         aria-label={`Toggle ${rule.name}`}
-                        className={`relative h-5 w-9 shrink-0 rounded-full transition ${
-                          rule.value ? "bg-[#48FFA4]" : "bg-white/15"
+                        className={`relative h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors duration-150 ${
+                          rule.value ? "bg-[#48FFA4]" : "bg-white/20"
                         }`}
                       >
                         <span
-                          className={`absolute top-0.5 h-4 w-4 rounded-full bg-[#161316] transition ${
-                            rule.value ? "left-4" : "left-0.5"
+                          className={`absolute top-1 h-4 w-4 rounded-full bg-[#161316] transition-all duration-150 ${
+                            rule.value ? "left-6" : "left-1"
                           }`}
                         />
                       </button>
