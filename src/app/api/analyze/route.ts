@@ -53,7 +53,7 @@ async function analyzeWithNvidia(requestText: string): Promise<RawAnalysisShape 
   const apiKey = process.env.NVIDIA_API_KEY?.trim();
   if (!apiKey) return null;
 
-  const model = process.env.NVIDIA_MODEL?.trim() || "meta/llama-3.3-70b-instruct";
+  const model = process.env.NVIDIA_MODEL?.trim() || "nvidia/nemotron-3.5-super-vl-120b-a12b";
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 25000);
   try {
@@ -68,6 +68,7 @@ async function analyzeWithNvidia(requestText: string): Promise<RawAnalysisShape 
         model,
         temperature: 0.15,
         max_tokens: 2048,
+        chat_template_kwargs: { enable_thinking: false },
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
           { role: "user", content: `Client request:\n"""\n${requestText}\n"""` },
