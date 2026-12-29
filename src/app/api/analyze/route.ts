@@ -166,8 +166,15 @@ async function analyzeWithGroq(requestText: string): Promise<RawAnalysisShape | 
 
 export async function POST(req: NextRequest) {
   try {
-    const body = (await req.json().catch(() => null)) as { requestText?: unknown } | null;
+    const body = (await req.json().catch(() => null)) as {
+      requestText?: unknown;
+      clientName?: unknown;
+    } | null;
     const requestText = typeof body?.requestText === "string" ? body.requestText.trim() : "";
+    const clientName =
+      typeof body?.clientName === "string" && body.clientName.trim()
+        ? body.clientName.trim().slice(0, 120)
+        : undefined;
 
     if (requestText.length < 10) {
       return NextResponse.json(
@@ -202,8 +209,14 @@ export async function POST(req: NextRequest) {
     }
 
     const verified = verifyAndNormalizeAnalysis(requestText, rawResult, engine);
+    if (clientName) {
+      verified.clientName = clientName;
+    }
     return NextResponse.json(verified, {
-      headers: { "Cache-Control": "no-store" },
+      headers: {
+        "Cache-Control": "no-store",
+        "X-BriefReady-Engine": engine,
+      },
     });
   } catch {
     return NextResponse.json(
