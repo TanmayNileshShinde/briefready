@@ -2,13 +2,14 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Loader2, Plus } from "lucide-react";
+import { ArrowRight, Check, ClipboardCopy, Loader2, Plus } from "lucide-react";
 import type { BriefAnalysisResult, BriefItem } from "@/types/brief";
 import { SAMPLE_REQUESTS } from "@/lib/sampleRequests";
 import { HighlightedSource } from "@/components/HighlightedSource";
 import { AppShell } from "@/components/AppShell";
 import {
   addClient,
+  formatQuestionsMessage,
   loadActiveBrief,
   loadActiveClient,
   loadClients,
@@ -28,6 +29,7 @@ export default function ReviewStudioPage() {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<BriefAnalysisResult | null>(null);
   const [activeQuote, setActiveQuote] = useState<string | null>(null);
+  const [copiedReply, setCopiedReply] = useState(false);
 
   useEffect(() => {
     setClients(loadClients());
@@ -345,6 +347,37 @@ export default function ReviewStudioPage() {
                 "bg-rose-400",
                 "border-rose-500/20 bg-rose-500/5 text-rose-200"
               )}
+
+              {/* Ready-to-Send Client Reply */}
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <span className="h-2 w-2 rounded-full bg-[#5B6BFF]" />
+                    <h2 className="text-sm font-medium text-[#F4F4F5]">
+                      Reply to send to client
+                    </h2>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await navigator.clipboard.writeText(formatQuestionsMessage(result));
+                      setCopiedReply(true);
+                      setTimeout(() => setCopiedReply(false), 1800);
+                    }}
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#F4F4F5] px-3 py-1.5 text-xs font-medium text-[#111113] hover:bg-white"
+                  >
+                    {copiedReply ? (
+                      <Check aria-hidden="true" className="h-3.5 w-3.5 text-emerald-700" />
+                    ) : (
+                      <ClipboardCopy aria-hidden="true" className="h-3.5 w-3.5" />
+                    )}
+                    {copiedReply ? "Copied reply" : "Copy reply"}
+                  </button>
+                </div>
+                <pre className="whitespace-pre-wrap rounded-xl border border-white/[0.08] bg-[#17171A] p-4 font-sans text-xs leading-relaxed text-[#E2E4EE]">
+                  {formatQuestionsMessage(result)}
+                </pre>
+              </div>
             </div>
           )}
         </section>

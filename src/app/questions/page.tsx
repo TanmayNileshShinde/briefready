@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Check, CheckCircle2, HelpCircle, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, Check, ClipboardCopy, HelpCircle, Plus, Trash2 } from "lucide-react";
 import type { BriefAnalysisResult, ClientQuestion } from "@/types/brief";
 import { AppShell } from "@/components/AppShell";
 import {
@@ -15,9 +15,15 @@ export default function ClientQuestionsPage() {
   const [result, setResult] = useState<BriefAnalysisResult | null>(null);
   const [newQuestion, setNewQuestion] = useState("");
   const [copied, setCopied] = useState(false);
+  const [replyDraft, setReplyDraft] = useState("");
+  const [replyEditedManually, setReplyEditedManually] = useState(false);
 
   useEffect(() => {
-    setResult(loadActiveBrief());
+    const loaded = loadActiveBrief();
+    setResult(loaded);
+    if (loaded) {
+      setReplyDraft(formatQuestionsMessage(loaded));
+    }
   }, []);
 
   const updateQuestions = (next: ClientQuestion[]) => {
@@ -25,6 +31,9 @@ export default function ClientQuestionsPage() {
       if (!prev) return prev;
       const updated = { ...prev, clientQuestions: next };
       saveActiveBrief(updated);
+      if (!replyEditedManually) {
+        setReplyDraft(formatQuestionsMessage(updated));
+      }
       return updated;
     });
   };
@@ -46,7 +55,7 @@ export default function ClientQuestionsPage() {
 
   const handleCopy = async () => {
     if (!result) return;
-    await navigator.clipboard.writeText(formatQuestionsMessage(result));
+    await navigator.clipboard.writeText(replyDraft || formatQuestionsMessage(result));
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);
   };
@@ -88,10 +97,44 @@ export default function ClientQuestionsPage() {
               {copied ? (
                 <Check aria-hidden="true" className="h-3.5 w-3.5 text-emerald-700" />
               ) : (
-                <CheckCircle2 aria-hidden="true" className="h-3.5 w-3.5" />
+                <ClipboardCopy aria-hidden="true" className="h-3.5 w-3.5" />
               )}
-              {copied ? "Copied message" : "Copy ready-to-send message"}
+              {copied ? "Copied reply" : "Copy reply"}
             </button>
+          </div>
+
+          {/* Visible Ready-to-Send Client Reply */}
+          <div className="space-y-2 rounded-2xl border border-white/[0.08] bg-[#17171A] p-4">
+            <div className="flex items-center justify-between">
+              <label
+                htmlFor="client-reply-preview"
+                className="text-xs font-medium text-[#F4F4F5]"
+              >
+                Ready-to-send reply to client
+              </label>
+              {replyEditedManually && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setReplyEditedManually(false);
+                    setReplyDraft(formatQuestionsMessage(result));
+                  }}
+                  className="cursor-pointer text-xs text-[#9CA3B4] hover:text-[#F4F4F5]"
+                >
+                  Sync from questions
+                </button>
+              )}
+            </div>
+            <textarea
+              id="client-reply-preview"
+              rows={7}
+              value={replyDraft}
+              onChange={(e) => {
+                setReplyEditedManually(true);
+                setReplyDraft(e.target.value);
+              }}
+              className="w-full rounded-xl border border-white/[0.08] bg-[#111113] p-3 text-xs leading-relaxed text-[#F4F4F5] focus:border-[#5B6BFF]"
+            />
           </div>
 
           <div className="space-y-2.5 rounded-2xl border border-white/10 bg-[#181622]/90 p-4">
