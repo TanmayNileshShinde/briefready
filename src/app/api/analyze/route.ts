@@ -28,14 +28,18 @@ Return ONLY valid JSON:
 }`;
 
 function extractJsonObject(text: string): RawAnalysisShape | null {
+  const cleaned = text
+    .replace(/^```(?:json)?\s*/i, "")
+    .replace(/\s*```$/i, "")
+    .trim();
   try {
-    return JSON.parse(text) as RawAnalysisShape;
+    return JSON.parse(cleaned) as RawAnalysisShape;
   } catch {
-    const start = text.indexOf("{");
-    const end = text.lastIndexOf("}");
+    const start = cleaned.indexOf("{");
+    const end = cleaned.lastIndexOf("}");
     if (start !== -1 && end > start) {
       try {
-        return JSON.parse(text.slice(start, end + 1)) as RawAnalysisShape;
+        return JSON.parse(cleaned.slice(start, end + 1)) as RawAnalysisShape;
       } catch {
         return null;
       }
@@ -49,7 +53,7 @@ async function callNvidiaModel(
   model: string,
   requestText: string,
   timeoutMs: number
-): Promise<RawAnalysisShape | null> {
+): Promise<{ result: RawAnalysisShape | null; reason?: string }> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -63,7 +67,7 @@ async function callNvidiaModel(
       body: JSON.stringify({
         model,
         temperature: 0.15,
-        max_tokens: 1100,
+        max_tokens: 2400,
         chat_template_kwargs: { enable_thinking: false },
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
@@ -71,36 +75,50 @@ async function callNvidiaModel(
         ],
       }),
     });
-    if (!res.ok) return null;
+    if (!res.ok) {
+      return { result: null, reason: `${model}:http-${res.status}` };
+    }
     const data = (await res.json()) as {
       choices?: Array<{ message?: { content?: string } }>;
     };
     const rawText = data.choices?.[0]?.message?.content;
-    if (!rawText) return null;
-    return extractJsonObject(rawText);
-  } catch {
-    return null;
+    if (!rawText) return { result: null, reason: `${model}:empty-content` };
+    const parsed = extractJsonObject(rawText);
+    if (!parsed) return { result: null, reason: `${model}:invalid-json` };
+    return { result: parsed };
+  } catch (err) {
+    const msg = err instanceof Error && err.name === "AbortError" ? "timeout" : "network-error";
+    return { result: null, reason: `${model}:${msg}` };
   } finally {
     clearTimeout(timer);
   }
 }
 
+let lastNvidiaError: string | undefined;
+
 async function analyzeWithNvidia(requestText: string): Promise<RawAnalysisShape | null> {
+  lastNvidiaError = undefined;
   const apiKey = process.env.NVIDIA_API_KEY?.trim();
-  if (!apiKey) return null;
+  if (!apiKey) {
+    lastNvidiaError = "no-nvidia-key";
+    return null;
+  }
 
   const primaryModel =
     process.env.NVIDIA_MODEL?.trim() || "nvidia/nemotron-3.5-lightning-30b-a3b";
-  const result = await callNvidiaModel(apiKey, primaryModel, requestText, 20000);
-  if (result) return result;
+  const first = await callNvidiaModel(apiKey, primaryModel, requestText, 22000);
+  if (first.result) return first.result;
 
+  lastNvidiaError = first.reason;
   if (primaryModel !== "nvidia/nemotron-3.5-super-vl-120b-a12b") {
-    return callNvidiaModel(
+    const second = await callNvidiaModel(
       apiKey,
       "nvidia/nemotron-3.5-super-vl-120b-a12b",
       requestText,
-      20000
+      22000
     );
+    if (second.result) return second.result;
+    lastNvidiaError = `${first.reason}; ${second.reason}`;
   }
   return null;
 }
@@ -244,7 +262,7 @@ export async function POST(req: NextRequest) {
         !process.env.GEMINI_API_KEY?.trim() &&
         !process.env.GROQ_API_KEY?.trim()
           ? "No AI API key configured; using deterministic fallback."
-          : "AI providers timed out or rate-limited; using deterministic fallback.";
+          : `AI providers unavailable (${lastNvidiaError || "timeout"}); using deterministic fallback.`;
     }
 
     const verified = verifyAndNormalizeAnalysis(combinedInput, rawResult, engine);
