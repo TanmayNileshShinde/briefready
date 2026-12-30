@@ -38,41 +38,34 @@ export function HeaderNav() {
     setUser(null);
   }
 
+  const isLandingOrAuth = pathname === "/" || pathname === "/login";
+
   return (
     <header>
       <Link href="/" className="brand">
         BriefReady
       </Link>
-      <nav className="nav" aria-label="Main navigation">
-        <Link href="/" className={pathname === "/" ? "active" : ""}>
-          Home
-        </Link>
-        <Link
-          href="/workspace"
-          className={pathname === "/workspace" ? "active" : ""}
-        >
-          Workspace
-        </Link>
-        {user ? (
-          <>
-            <span className="nav-user">
-              {user.name} ({user.role})
-            </span>
-            <button
-              type="button"
-              className="quiet"
-              style={{ padding: "6px 12px", fontSize: 13 }}
-              onClick={signOut}
-            >
-              Sign out
-            </button>
-          </>
-        ) : (
-          <Link href="/login" className={pathname === "/login" ? "active" : ""}>
-            Sign in
-          </Link>
-        )}
-      </nav>
+      {!isLandingOrAuth && (
+        <nav className="nav" aria-label="Account navigation">
+          {user ? (
+            <>
+              <span className="nav-user">
+                {user.name} ({user.role})
+              </span>
+              <button
+                type="button"
+                className="quiet"
+                style={{ padding: "6px 12px", fontSize: 13 }}
+                onClick={signOut}
+              >
+                Sign out
+              </button>
+            </>
+          ) : (
+            <Link href="/login">Sign in</Link>
+          )}
+        </nav>
+      )}
     </header>
   );
 }

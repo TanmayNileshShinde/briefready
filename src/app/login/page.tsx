@@ -61,11 +61,7 @@ export default function LoginPage() {
       <div className="login-card">
         <h1>Sign in to BriefReady</h1>
         <p style={{ fontSize: 14, opacity: 0.8, marginBottom: 16 }}>
-          Use a predefined team account, or{" "}
-          <Link href="/workspace" style={{ color: "var(--blue)", fontWeight: 700 }}>
-            continue as guest
-          </Link>
-          .
+          Sign in with a predefined team account, or continue straight to the workspace as a guest.
         </p>
 
         <form onSubmit={handleSubmit}>
@@ -116,6 +112,14 @@ export default function LoginPage() {
             Sign in
           </button>
         </form>
+
+        <Link
+          href="/workspace"
+          className="btn quiet"
+          style={{ width: "100%", textAlign: "center", marginTop: 10 }}
+        >
+          Continue as guest (no sign-in required)
+        </Link>
 
         <div className="demo-box">
           <strong>Predefined accounts (click to fill):</strong>

@@ -10,11 +10,8 @@ export default function LandingPage() {
           Clients send vague requests on WhatsApp, Slack, and email. BriefReady separates confirmed requirements from unclear wording and missing decisions—then gives you a shareable sign-off link.
         </p>
         <div className="cta-row">
-          <Link href="/workspace" className="btn">
+          <Link href="/login" className="btn">
             Open Workspace
-          </Link>
-          <Link href="/login" className="btn quiet">
-            Sign in
           </Link>
         </div>
       </section>
