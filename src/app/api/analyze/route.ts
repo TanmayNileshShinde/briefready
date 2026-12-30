@@ -104,22 +104,26 @@ async function analyzeWithNvidia(requestText: string): Promise<RawAnalysisShape 
     return null;
   }
 
-  const primaryModel =
-    process.env.NVIDIA_MODEL?.trim() || "nvidia/nemotron-3.5-lightning-30b-a3b";
-  const first = await callNvidiaModel(apiKey, primaryModel, requestText, 22000);
-  if (first.result) return first.result;
+  const configured = process.env.NVIDIA_MODEL?.trim();
+  const candidates = Array.from(
+    new Set(
+      [
+        "nvidia/nemotron-3.5-lightning-30b-a3b",
+        configured,
+        "qwen/qwen4-35b-a3b",
+        "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      ].filter((m): m is string => Boolean(m))
+    )
+  );
 
-  lastNvidiaError = first.reason;
-  if (primaryModel !== "nvidia/nemotron-3.5-super-vl-120b-a12b") {
-    const second = await callNvidiaModel(
-      apiKey,
-      "nvidia/nemotron-3.5-super-vl-120b-a12b",
-      requestText,
-      22000
-    );
-    if (second.result) return second.result;
-    lastNvidiaError = `${first.reason}; ${second.reason}`;
+  const errors: string[] = [];
+  for (const model of candidates) {
+    const res = await callNvidiaModel(apiKey, model, requestText, 20000);
+    if (res.result) return res.result;
+    if (res.reason) errors.push(res.reason);
   }
+
+  lastNvidiaError = errors.join("; ");
   return null;
 }
 
