@@ -1,67 +1,27 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
-:root {
-  --surface-bg: #0D0C12;
-  --surface-panel: #161316;
-  --surface-canvas: #12111D;
-  --surface-card: #181622;
-  --accent-indigo: #4C4CC4;
-  --accent-mint: #48FFA4;
-  --accent-coral: #FF6E5B;
-  --text-primary: #FFFFFF;
-  --text-secondary: #D8DAE5;
-  --text-muted: #9CA3B4;
-}
-
-@layer base {
-  html {
-    scroll-padding-top: 1.5rem;
-  }
-
-  body {
-    background-color: var(--surface-bg);
-    color: var(--text-primary);
-  }
-
-  /* WCAG 2.2 visible keyboard focus indicators */
-  button:focus-visible,
-  input:focus-visible,
-  textarea:focus-visible,
-  a:focus-visible,
-  [tabindex]:focus-visible {
-    outline: 2px solid #818CF8;
-    outline-offset: 2px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}
-
-/* Subtle custom scrollbars for dark panels */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.14);
-  border-radius: 9999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.26);
-}
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&display=swap");
+:root{--ink:#172554;--bg:#f6f8fc;--card:#fff;--line:#d8deeb;--blue:#2447d8;--ok:#b9f2c9;--vague:#ffe27a}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Bricolage Grotesque",system-ui,sans-serif}
+header{padding:16px 24px;border-bottom:1px solid var(--line);background:var(--card)}
+header a{font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.08;letter-spacing:-.02em}
+h3{margin:24px 0 8px}
+.start{max-width:720px;margin:auto;padding:48px 20px}
+.lead{margin:16px 0 28px;font-size:18px}
+input,textarea{width:100%;font:inherit;color:inherit;padding:12px;margin-top:8px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+button{font:inherit;font-weight:700;padding:11px 18px;border-radius:8px;border:1px solid var(--blue);background:var(--blue);color:#fff;cursor:pointer}
+button.quiet{background:transparent;color:var(--blue);border-color:var(--line)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.work{display:grid;grid-template-columns:2fr 3fr;gap:32px;max-width:1120px;margin:auto;padding:28px 20px}
+.work>section:first-child{align-self:start;position:sticky;top:20px}
+.source{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:20px;margin:12px 0;white-space:pre-wrap;line-height:2}
+mark{padding:2px 3px;color:inherit}mark.confirmed{background:var(--ok)}mark.unclear{background:var(--vague)}
+.legend,.notice{margin:12px 0}.notice{padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+ul{padding-left:20px}
+progress{width:100%;accent-color:var(--blue)}
+.gap{display:block;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:8px;padding:14px;margin-top:10px}
+.gap.unclear{border-left-color:var(--vague)}.gap span{display:block;font-size:14px}
+.bar{position:sticky;bottom:0;background:var(--bg);padding:14px 0}
+@media(max-width:760px){.work{grid-template-columns:1fr}.work>section:first-child{position:static}}
