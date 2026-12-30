@@ -2,37 +2,30 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifyAndNormalizeAnalysis, type RawAnalysisShape } from "@/lib/quoteVerifier";
 import { buildDeterministicAnalysis } from "@/lib/fallbackAnalyzer";
 
+export const maxDuration = 60;
+
 const SYSTEM_PROMPT = `You are BriefReady, a strict Zero-Assumption Project Brief Reviewer.
-Your job is to convert a vague client project request into an evidence-grounded structured JSON review.
+Convert a client project request into concise, evidence-grounded JSON.
 
-CRITICAL ZERO-ASSUMPTION RULES:
-1. NEVER invent, guess, or assume requirements that are not explicitly written in the user's request (e.g., never assume page count, tech stack, deadline, or budget).
-2. Classify every requirement into:
-   - "confirmed": explicitly stated facts. MUST include "sourceQuote" copied VERBATIM (exact substring) from the client request.
-   - "unclear": vague, subjective, or ambiguous words/phrases (e.g., "modern", "simple", "ASAP", "nice", "fast", "clean"). MUST include "sourceQuote" copied VERBATIM from the client request and "clarificationReason".
-   - "missing": critical unsettled decisions NOT present in the text (e.g., target launch date, hosting/domain ownership, content/assets provider, budget/revision limits, acceptance criteria, user roles). "sourceQuote" MUST be null.
-3. In "draftBrief", use ONLY confirmed facts and explicitly write "To be confirmed" for any unresolved field.
-4. In "deliverables", mark items backed by an exact quote as "confirmed" (with "sourceQuote") and unresolved deliverables as "to_be_confirmed" (with "sourceQuote": null).
-5. Generate 4 to 6 polite, high-impact "clientQuestions" ranked by priority ("high" | "medium" | "low").
+RULES:
+1. NEVER invent or assume unstated details (page count, tech stack, deadline, budget).
+2. "confirmed": concrete deliverables/features explicitly stated (e.g., "bakery business", "menu page", "photo gallery", "WhatsApp order button", "mobile-friendly"). Each MUST have "sourceQuote" copied VERBATIM (no wrapping quotes) from the request.
+3. "unclear": ONLY vague/subjective words/phrases (e.g., "modern", "clean", "simple", "ASAP", "fast"). Each MUST have "sourceQuote" copied VERBATIM from the request and a short "clarificationReason".
+4. "missing": critical omitted decisions (e.g., Launch date, Budget, Hosting & domain, Content/photos ownership, Acceptance criteria).
+5. Keep every "title" under 6 words and "detail" under 16 words for speed.
+6. In "draftBrief", write "To be confirmed" for any unresolved field.
+7. Generate 4-5 concise "clientQuestions" ("high"|"medium"|"low") and a warm, concise "clientReply" acknowledging ONLY confirmed items and asking the questions.
 
-Return ONLY valid JSON matching this exact shape:
+Return ONLY valid JSON:
 {
   "confirmed": [{ "title": string, "detail": string, "category": "deliverable"|"feature"|"timeline"|"constraint"|"responsibility"|"tech", "sourceQuote": string }],
   "unclear": [{ "title": string, "detail": string, "category": "deliverable"|"feature"|"timeline"|"constraint"|"responsibility"|"tech", "sourceQuote": string, "clarificationReason": string }],
   "missing": [{ "title": string, "detail": string, "category": "deliverable"|"feature"|"timeline"|"constraint"|"responsibility"|"tech" }],
-  "draftBrief": {
-    "projectTitle": string,
-    "summary": string,
-    "targetUsers": string,
-    "timeline": string,
-    "budgetAndHosting": string,
-    "acceptanceCriteria": string
-  },
+  "draftBrief": { "projectTitle": string, "summary": string, "targetUsers": string, "timeline": string, "budgetAndHosting": string, "acceptanceCriteria": string },
   "deliverables": [{ "title": string, "status": "confirmed"|"to_be_confirmed", "sourceQuote": string | null }],
   "clientQuestions": [{ "priority": "high"|"medium"|"low", "question": string, "context": string }],
   "clientReply": string
-}
-Note: "clientReply" must be a warm, concise, ready-to-send WhatsApp/email reply addressed to the client acknowledging ONLY confirmed points and asking the prioritized questions naturally.`;
+}`;
 
 function extractJsonObject(text: string): RawAnalysisShape | null {
   try {
@@ -51,13 +44,14 @@ function extractJsonObject(text: string): RawAnalysisShape | null {
   }
 }
 
-async function analyzeWithNvidia(requestText: string): Promise<RawAnalysisShape | null> {
-  const apiKey = process.env.NVIDIA_API_KEY?.trim();
-  if (!apiKey) return null;
-
-  const model = process.env.NVIDIA_MODEL?.trim() || "nvidia/nemotron-3.5-super-vl-120b-a12b";
+async function callNvidiaModel(
+  apiKey: string,
+  model: string,
+  requestText: string,
+  timeoutMs: number
+): Promise<RawAnalysisShape | null> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 20000);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const res = await fetch("https://integrate.api.nvidia.com/v1/chat/completions", {
       method: "POST",
@@ -69,7 +63,7 @@ async function analyzeWithNvidia(requestText: string): Promise<RawAnalysisShape 
       body: JSON.stringify({
         model,
         temperature: 0.15,
-        max_tokens: 2048,
+        max_tokens: 1100,
         chat_template_kwargs: { enable_thinking: false },
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
@@ -89,6 +83,26 @@ async function analyzeWithNvidia(requestText: string): Promise<RawAnalysisShape 
   } finally {
     clearTimeout(timer);
   }
+}
+
+async function analyzeWithNvidia(requestText: string): Promise<RawAnalysisShape | null> {
+  const apiKey = process.env.NVIDIA_API_KEY?.trim();
+  if (!apiKey) return null;
+
+  const primaryModel =
+    process.env.NVIDIA_MODEL?.trim() || "nvidia/nemotron-3.5-lightning-30b-a3b";
+  const result = await callNvidiaModel(apiKey, primaryModel, requestText, 20000);
+  if (result) return result;
+
+  if (primaryModel !== "nvidia/nemotron-3.5-super-vl-120b-a12b") {
+    return callNvidiaModel(
+      apiKey,
+      "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      requestText,
+      20000
+    );
+  }
+  return null;
 }
 
 async function analyzeWithGemini(requestText: string): Promise<RawAnalysisShape | null> {
