@@ -186,14 +186,71 @@ export default function Home() {
 
   const gaps = result ? [...result.unclear, ...result.missing] : [];
   const filled = gaps.filter((g) => answers[g.id]?.trim());
+  const openGaps = gaps.filter((g) => !answers[g.id]?.trim());
+  const allDecided = result
+    ? [
+        ...result.confirmed.map((c) => c.detail),
+        ...filled.map((g) => `${g.title}: ${answers[g.id].trim()}`),
+      ]
+    : [];
+
+  async function finalizeWithAi() {
+    if (!result || filled.length === 0) return;
+    setBusy(true);
+    setNote("");
+    try {
+      const settledAnswers = filled.map((g) => ({
+        title: g.title,
+        answer: answers[g.id].trim(),
+      }));
+      const res = await fetch("/api/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          requestText: result.originalRequest,
+          clientName: client,
+          settledAnswers,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+      setResult(data);
+      setAnswers({});
+      setNote("Final brief updated with your decisions.");
+    } catch (e) {
+      setNote(e instanceof Error ? e.message : "Could not finalize brief.");
+    }
+    setBusy(false);
+  }
+
+  function formatFinalBriefText(): string {
+    if (!result) return "";
+    return [
+      `# ${result.draftBrief.projectTitle}`,
+      `Client: ${client || "Client"}`,
+      ``,
+      `## Confirmed & Decided Scope`,
+      ...allDecided.map((d) => `- ${d}`),
+      ``,
+      `## Deliverables`,
+      ...(result.deliverables || []).map(
+        (d) => `- [${d.done ? "x" : " "}] ${d.title}`
+      ),
+      ``,
+      `## Still Open (To be confirmed)`,
+      ...(openGaps.length > 0
+        ? openGaps.map((g) => `- ${g.title}`)
+        : ["- None — all items settled!"]),
+    ].join("\n");
+  }
 
   function share() {
     if (!result) return;
     const scope = {
       client: client || "Client",
       title: result.draftBrief.projectTitle,
-      agreed: [...result.confirmed.map((c) => c.detail), ...filled.map((g) => `${g.title}: ${answers[g.id].trim()}`)],
-      open: gaps.filter((g) => !answers[g.id]?.trim()).map((g) => g.title),
+      agreed: allDecided,
+      open: openGaps.map((g) => g.title),
     };
     copy(`${location.origin}/approve#${encodeScope(scope)}`, "Sign-off link copied. Send it to your client.");
   }
@@ -283,9 +340,56 @@ export default function Home() {
                 </label>
               ))}
               <div className="row bar">
-                <button onClick={share}>Copy sign-off link</button>
-                <button className="quiet" onClick={() => copy(result.clientReply || result.clientQuestions.map((q, n) => `${n + 1}. ${q.question}`).join("\n"), "Questions copied.")}>Copy questions for client</button>
+                <button type="button" onClick={finalizeWithAi} disabled={busy || filled.length === 0}>
+                  {busy ? "Finalizing…" : "Finalize brief with AI"}
+                </button>
+                <button type="button" className="quiet" onClick={share}>Copy sign-off link</button>
+                <button type="button" className="quiet" onClick={() => copy(result.clientReply || result.clientQuestions.map((q, n) => `${n + 1}. ${q.question}`).join("\n"), "Questions copied.")}>Copy questions for client</button>
                 <span role="status">{note}</span>
+              </div>
+
+              {/* Final Decided Brief Summary */}
+              <div className="notice" style={{ marginTop: 24 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                  <h3 style={{ margin: 0 }}>Final Decided Brief</h3>
+                  <button
+                    type="button"
+                    className="quiet"
+                    style={{ padding: "6px 12px", fontSize: 13 }}
+                    onClick={() => copy(formatFinalBriefText(), "Final brief copied.")}
+                  >
+                    Copy final brief
+                  </button>
+                </div>
+                <p style={{ fontSize: 13, opacity: 0.75, marginTop: 4 }}>
+                  All confirmed requirements + settled answers for {client || "Client"}.
+                </p>
+                <h4 style={{ marginTop: 12, marginBottom: 4, fontSize: 14 }}>All Decided ({allDecided.length})</h4>
+                <ul>
+                  {allDecided.map((item, idx) => (
+                    <li key={idx}>{item}</li>
+                  ))}
+                </ul>
+                {result.deliverables && result.deliverables.length > 0 && (
+                  <>
+                    <h4 style={{ marginTop: 12, marginBottom: 4, fontSize: 14 }}>Deliverables</h4>
+                    <ul>
+                      {result.deliverables.map((d) => (
+                        <li key={d.id}>{d.title}</li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+                {openGaps.length > 0 && (
+                  <>
+                    <h4 style={{ marginTop: 12, marginBottom: 4, fontSize: 14 }}>Still Open ({openGaps.length})</h4>
+                    <ul>
+                      {openGaps.map((g) => (
+                        <li key={g.id}>{g.title}</li>
+                      ))}
+                    </ul>
+                  </>
+                )}
               </div>
             </section>
           </main>

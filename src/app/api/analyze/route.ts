@@ -171,12 +171,21 @@ export async function POST(req: NextRequest) {
     const body = (await req.json().catch(() => null)) as {
       requestText?: unknown;
       clientName?: unknown;
+      settledAnswers?: Array<{ title?: unknown; answer?: unknown }>;
     } | null;
     const requestText = typeof body?.requestText === "string" ? body.requestText.trim() : "";
     const clientName =
       typeof body?.clientName === "string" && body.clientName.trim()
         ? body.clientName.trim().slice(0, 120)
         : undefined;
+    const settledAnswers = Array.isArray(body?.settledAnswers)
+      ? body.settledAnswers
+          .map((s) => ({
+            title: typeof s?.title === "string" ? s.title.trim() : "",
+            answer: typeof s?.answer === "string" ? s.answer.trim() : "",
+          }))
+          .filter((s) => s.title && s.answer)
+      : [];
 
     if (requestText.length < 10) {
       return NextResponse.json(
@@ -192,22 +201,29 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    let rawResult = await analyzeWithNvidia(requestText);
+    const combinedInput =
+      settledAnswers.length > 0
+        ? `${requestText}\n\n[Agreed Decisions]\n${settledAnswers
+            .map((s) => `- ${s.title}: ${s.answer}`)
+            .join("\n")}`
+        : requestText;
+
+    let rawResult = await analyzeWithNvidia(combinedInput);
     let engine: "nvidia" | "gemini" | "groq" | "deterministic" = "nvidia";
     let aiNotice: string | undefined;
 
     if (!rawResult) {
-      rawResult = await analyzeWithGemini(requestText);
+      rawResult = await analyzeWithGemini(combinedInput);
       engine = "gemini";
     }
 
     if (!rawResult) {
-      rawResult = await analyzeWithGroq(requestText);
+      rawResult = await analyzeWithGroq(combinedInput);
       engine = "groq";
     }
 
     if (!rawResult) {
-      rawResult = buildDeterministicAnalysis(requestText);
+      rawResult = buildDeterministicAnalysis(combinedInput);
       engine = "deterministic";
       aiNotice =
         !process.env.NVIDIA_API_KEY?.trim() &&
@@ -217,7 +233,23 @@ export async function POST(req: NextRequest) {
           : "AI providers timed out or rate-limited; using deterministic fallback.";
     }
 
-    const verified = verifyAndNormalizeAnalysis(requestText, rawResult, engine);
+    const verified = verifyAndNormalizeAnalysis(combinedInput, rawResult, engine);
+    // Keep originalRequest clean for source highlighting while preserving settled decisions in confirmed
+    verified.originalRequest = requestText;
+    if (settledAnswers.length > 0) {
+      for (const s of settledAnswers) {
+        if (!verified.confirmed.some((c) => c.detail.includes(s.answer))) {
+          verified.confirmed.push({
+            id: `settled-${verified.confirmed.length + 1}`,
+            title: s.title,
+            detail: `${s.title}: ${s.answer}`,
+            category: "constraint",
+            status: "confirmed",
+            sourceQuote: null,
+          });
+        }
+      }
+    }
     if (clientName) {
       verified.clientName = clientName;
     }
